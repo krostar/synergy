@@ -301,7 +301,7 @@ close({
 
 #: "godoclint-rules": "pkg-doc" | "single-pkg-doc" | "require-pkg-doc" | "start-with-name" | "require-doc" | "deprecated" | "max-len" | "no-unused-link" | "require-stdlib-doclink"
 
-#: "gosec-rules": "G101" | "G102" | "G103" | "G104" | "G106" | "G107" | "G108" | "G109" | "G110" | "G111" | "G112" | "G113" | "G114" | "G115" | "G116" | "G117" | "G118" | "G119" | "G120" | "G121" | "G122" | "G123" | "G124" | "G201" | "G202" | "G203" | "G204" | "G301" | "G302" | "G303" | "G304" | "G305" | "G306" | "G307" | "G401" | "G402" | "G403" | "G404" | "G405" | "G406" | "G408" | "G501" | "G502" | "G503" | "G504" | "G505" | "G506" | "G507" | "G601" | "G602" | "G701" | "G702" | "G703" | "G704" | "G705" | "G706" | "G707" | "G708" | "G709" | "G710"
+#: "gosec-rules": "G101" | "G102" | "G103" | "G104" | "G106" | "G107" | "G108" | "G109" | "G110" | "G111" | "G112" | "G113" | "G114" | "G115" | "G116" | "G117" | "G118" | "G119" | "G120" | "G121" | "G122" | "G123" | "G124" | "G201" | "G202" | "G203" | "G204" | "G301" | "G302" | "G303" | "G304" | "G305" | "G306" | "G307" | "G401" | "G402" | "G403" | "G404" | "G405" | "G406" | "G407" | "G408" | "G501" | "G502" | "G503" | "G504" | "G505" | "G506" | "G507" | "G601" | "G602" | "G701" | "G702" | "G703" | "G704" | "G705" | "G706" | "G707" | "G708" | "G709" | "G710"
 
 #: "govet-analyzers": "appends" | "asmdecl" | "assign" | "atomic" | "atomicalign" | "bools" | "buildtag" | "cgocall" | "composites" | "copylocks" | "deepequalerrors" | "defers" | "directive" | "errorsas" | "fieldalignment" | "findcall" | "framepointer" | "hostport" | "httpmux" | "httpresponse" | "ifaceassert" | "inline" | "loopclosure" | "lostcancel" | "nilfunc" | "nilness" | "printf" | "reflectvaluecompare" | "shadow" | "shift" | "sigchanyzer" | "slog" | "sortslice" | "stdmethods" | "stdversion" | "stringintconv" | "structtag" | "testinggoroutine" | "tests" | "timeformat" | "unmarshal" | "unreachable" | "unsafeptr" | "unusedresult" | "unusedwrite" | "waitgroup"
 
@@ -314,7 +314,7 @@ close({
 
 #: "relative-path-modes": "gomod" | "gitroot" | "cfg" | "wd"
 
-#: "revive-rules": "add-constant" | "argument-limit" | "atomic" | "banned-characters" | "bare-return" | "blank-imports" | "bool-literal-in-expr" | "call-to-gc" | "cognitive-complexity" | "comment-spacings" | "comments-density" | "confusing-naming" | "confusing-results" | "constant-logical-expr" | "context-as-argument" | "context-keys-type" | "cyclomatic" | "datarace" | "deep-exit" | "defer" | "dot-imports" | "duplicated-imports" | "early-return" | "empty-block" | "empty-lines" | "enforce-map-style" | "enforce-repeated-arg-type-style" | "enforce-slice-style" | "enforce-switch-style" | "epoch-naming" | "error-naming" | "error-return" | "error-strings" | "errorf" | "exported" | "file-header" | "file-length-limit" | "filename-format" | "flag-parameter" | "forbidden-call-in-wg-go" | "function-length" | "function-result-limit" | "get-return" | "identical-branches" | "identical-ifelseif-branches" | "identical-ifelseif-conditions" | "identical-switch-branches" | "identical-switch-conditions" | "if-return" | "import-alias-naming" | "import-shadowing" | "imports-blocklist" | "increment-decrement" | "indent-error-flow" | "inefficient-map-lookup" | "line-length-limit" | "max-control-nesting" | "max-public-structs" | "modifies-parameter" | "modifies-value-receiver" | "nested-structs" | "optimize-operands-order" | "package-comments" | "package-naming" | "package-directory-mismatch" | "range-val-address" | "range-val-in-closure" | "range" | "receiver-naming" | "redefines-builtin-id" | "redundant-build-tag" | "redundant-import-alias" | "redundant-test-main-exit" | "string-format" | "string-of-int" | "struct-tag" | "superfluous-else" | "time-date" | "time-equal" | "time-naming" | "unchecked-type-assertion" | "unconditional-recursion" | "unexported-naming" | "unexported-return" | "unhandled-error" | "unnecessary-format" | "unnecessary-if" | "unnecessary-stmt" | "unreachable-code" | "unsecure-url-scheme" | "unused-parameter" | "unused-receiver" | "use-any" | "use-errors-new" | "use-fmt-print" | "use-slices-sort" | "use-waitgroup-go" | "useless-break" | "useless-fallthrough" | "var-declaration" | "var-naming" | "waitgroup-by-value"
+#: "revive-rules": "add-constant" | "argument-limit" | "atomic" | "banned-characters" | "bare-return" | "blank-imports" | "bool-literal-in-expr" | "call-to-gc" | "cognitive-complexity" | "comment-spacings" | "comments-density" | "confusing-naming" | "confusing-results" | "constant-logical-expr" | "context-as-argument" | "context-keys-type" | "cyclomatic" | "datarace" | "deep-exit" | "defer" | "dot-imports" | "duplicated-imports" | "early-return" | "empty-block" | "empty-lines" | "enforce-map-style" | "enforce-repeated-arg-type-style" | "enforce-slice-style" | "enforce-switch-style" | "epoch-naming" | "error-naming" | "error-return" | "error-strings" | "errorf" | "exported" | "file-header" | "file-length-limit" | "filename-format" | "flag-parameter" | "forbidden-call-in-wg-go" | "function-length" | "function-result-limit" | "get-return" | "identical-branches" | "identical-ifelseif-branches" | "identical-ifelseif-conditions" | "identical-switch-branches" | "identical-switch-conditions" | "if-return" | "import-alias-naming" | "import-shadowing" | "imports-blocklist" | "increment-decrement" | "indent-error-flow" | "inefficient-map-lookup" | "line-length-limit" | "marshal-receiver" | "max-control-nesting" | "max-public-structs" | "modifies-parameter" | "modifies-value-receiver" | "multiline-if-init" | "nested-structs" | "optimize-operands-order" | "package-comments" | "package-directory-mismatch" | "package-naming" | "range" | "range-val-address" | "range-val-in-closure" | "receiver-naming" | "redefines-builtin-id" | "redundant-build-tag" | "redundant-import-alias" | "redundant-test-main-exit" | "string-format" | "string-of-int" | "struct-tag" | "superfluous-else" | "time-date" | "time-equal" | "time-naming" | "unchecked-type-assertion" | "unconditional-recursion" | "unexported-naming" | "unexported-return" | "unhandled-error" | "unnecessary-format" | "unnecessary-if" | "unnecessary-stmt" | "unreachable-code" | "unsecure-url-scheme" | "unused-parameter" | "unused-receiver" | "use-any" | "use-errors-new" | "use-fmt-print" | "use-slices-concat" | "use-slices-sort" | "use-waitgroup-go" | "useless-break" | "useless-fallthrough" | "var-declaration" | "var-naming" | "waitgroup-by-value"
 
 #: "simple-format": close({
 	path?: #."formats-path"
@@ -550,14 +550,11 @@ _#defs: "/definitions/settings/definitions/errorlintSettings": close({
 })
 
 _#defs: "/definitions/settings/definitions/exhaustiveSettings": close({
-	// Program elements to check for exhaustiveness.
-	check?: list.UniqueItems() & [...string]
+	// Specify the syntax tree elements that the analysis should check.
+	check?: list.UniqueItems() & [..."switch" | "mapliteral" | "typeswitch"]
 
-	// Only run exhaustive check on switches with "//exhaustive:enforce" comment.
-	"explicit-exhaustive-switch"?: bool
-
-	// Only run exhaustive check on map literals with "//exhaustive:enforce" comment.
-	"explicit-exhaustive-map"?: bool
+	// Check only if it has '//exhaustive:enforce' comment.
+	"explicit-exhaustive"?: bool
 
 	// Switch statement requires default case even if exhaustive.
 	"default-case-required"?: bool
@@ -566,13 +563,14 @@ _#defs: "/definitions/settings/definitions/exhaustiveSettings": close({
 	// even if all enum members are not listed.
 	"default-signifies-exhaustive"?: bool
 
-	// Enum members matching `regex` do not have to be listed in switch statements
-	// to satisfy exhaustiveness
-	"ignore-enum-members"?: string
+	// Constant names matched by `regexp` do not have to be included in case expressions.
+	"ignore-constants"?: list.UniqueItems() & [...string]
 
-	// Enum types matching the supplied regex do not have to be listed in switch
-	// statements to satisfy exhaustiveness.
-	"ignore-enum-types"?: string
+	// Switch statements in which the type name is matched by `regexp` are not checked.
+	"ignore-types"?: list.UniqueItems() & [...string]
+
+	// Only switch statements in which the type name is matched by `regexp` are checked.
+	"only-types"?: list.UniqueItems() & [...string]
 
 	// Consider enums only in package scopes, not in inner scopes.
 	"package-scope-only"?: bool
@@ -619,6 +617,9 @@ _#defs: "/definitions/settings/definitions/exhaustructv5Settings": close({
 
 	// Allows empty structures in variable declarations.
 	"allow-empty-declarations"?: bool
+
+	// Allow empty literals the blank identifier receives.
+	"allow-empty-blank-assignments"?: bool
 
 	// When true, only types marked with //exhaustruct:enforce directive or matching
 	// enforce-rx patterns are checked.
@@ -1434,6 +1435,7 @@ _#defs: "/definitions/settings/definitions/predeclaredSettings": close({
 
 	// Include method names and field names in checks.
 	"qualified-name"?: bool
+	mode?: [..."shadow" | "declare"]
 })
 
 _#defs: "/definitions/settings/definitions/promlinterSettings": close({
@@ -1471,7 +1473,7 @@ _#defs: "/definitions/settings/definitions/reviveSettings": close({
 	"enable-all-rules"?:     bool
 	"enable-default-rules"?: bool
 	directives?: [...close({
-		name?:     "specify-disable-reason"
+		name?:     "specify-disable-reason" | "specify-disable-rule"
 		severity?: "warning" | "error"
 		exclude?: [...string]
 		arguments?: [...]

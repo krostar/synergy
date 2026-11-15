@@ -141,13 +141,13 @@
                       concurrency = lib.mkOption {
                         type = types.nullOr types.int;
                         default = null;
-                        description = "Number of concurrent runners.";
+                        description = "Number of concurrent runners. Defaults to the number of available CPU cores.";
                       };
 
                       timeout = lib.mkOption {
                         type = types.nullOr types.str;
                         default = null;
-                        description = "Timeout for the analysis (e.g., \"30s\", \"5m\").";
+                        description = "Timeout for the analysis.";
                       };
 
                       issues-exit-code = lib.mkOption {
@@ -177,7 +177,7 @@
                           ]
                         );
                         default = null;
-                        description = ''Option to pass to "go list -mod={option}".'';
+                        description = ''Option to pass to "go list -mod={option}". See "go help modules" for more information.'';
                       };
 
                       enable-build-vcs = lib.mkOption {
@@ -189,7 +189,7 @@
                       allow-parallel-runners = lib.mkOption {
                         type = types.nullOr types.bool;
                         default = null;
-                        description = "Allow multiple parallel golangci-lint instances running.";
+                        description = "Allow multiple parallel golangci-lint instances running. If disabled, golangci-lint acquires file lock on start.";
                       };
 
                       allow-serial-runners = lib.mkOption {
@@ -214,12 +214,13 @@
                           ]
                         );
                         default = null;
-                        description = "Path mode for reporting results.";
+                        description = "The mode used to evaluate relative paths.";
                       };
                     };
                   }
                 );
                 default = null;
+                description = "Options for analysis running.";
               };
 
               output = lib.mkOption {
@@ -333,7 +334,7 @@
                             }
                           );
                           default = null;
-                          description = "Output formats.";
+                          description = "Output formats to use.";
                         };
 
                       path-mode = lib.mkOption {
@@ -371,6 +372,7 @@
                   }
                 );
                 default = null;
+                description = "Output configuration options.";
               };
 
               linters = lib.mkOption {
@@ -759,7 +761,7 @@
                                       empty-line = lib.mkOption {
                                         type = types.nullOr types.bool;
                                         default = null;
-                                        description = "Checks that there is an empty space between the embedded fields.";
+                                        description = "Checks that there is an empty space between the embedded fields and regular fields.";
                                       };
 
                                       forbid-mutex = lib.mkOption {
@@ -912,21 +914,23 @@
                                   types.submodule {
                                     options = {
                                       check = lib.mkOption {
-                                        type = types.nullOr (types.listOf types.str);
+                                        type = types.nullOr (
+                                          types.listOf (
+                                            types.enum [
+                                              "switch"
+                                              "mapliteral"
+                                              "typeswitch"
+                                            ]
+                                          )
+                                        );
                                         default = null;
-                                        description = "Program elements to check for exhaustiveness.";
+                                        description = "Specify the syntax tree elements that the analysis should check.";
                                       };
 
-                                      explicit-exhaustive-switch = lib.mkOption {
+                                      explicit-exhaustive = lib.mkOption {
                                         type = types.nullOr types.bool;
                                         default = null;
-                                        description = ''Only run exhaustive check on switches with "//exhaustive:enforce" comment.'';
-                                      };
-
-                                      explicit-exhaustive-map = lib.mkOption {
-                                        type = types.nullOr types.bool;
-                                        default = null;
-                                        description = ''Only run exhaustive check on map literals with "//exhaustive:enforce" comment.'';
+                                        description = "Check only if it has '//exhaustive:enforce' comment.";
                                       };
 
                                       default-case-required = lib.mkOption {
@@ -941,16 +945,22 @@
                                         description = "Presence of `default` case in switch statements satisfies exhaustiveness, even if all enum members are not listed.";
                                       };
 
-                                      ignore-enum-members = lib.mkOption {
-                                        type = types.nullOr types.str;
+                                      ignore-constants = lib.mkOption {
+                                        type = types.nullOr (types.listOf types.str);
                                         default = null;
-                                        description = "Enum members matching `regex` do not have to be listed in switch statements to satisfy exhaustiveness.";
+                                        description = "Constant names matched by `regexp` do not have to be included in case expressions.";
                                       };
 
-                                      ignore-enum-types = lib.mkOption {
-                                        type = types.nullOr types.str;
+                                      ignore-types = lib.mkOption {
+                                        type = types.nullOr (types.listOf types.str);
                                         default = null;
-                                        description = "Enum types matching the supplied regex do not have to be listed in switch statements to satisfy exhaustiveness.";
+                                        description = "Switch statements in which the type name is matched by `regexp` are not checked.";
+                                      };
+
+                                      only-types = lib.mkOption {
+                                        type = types.nullOr (types.listOf types.str);
+                                        default = null;
+                                        description = "Only switch statements in which the type name is matched by `regexp` are checked.";
                                       };
 
                                       package-scope-only = lib.mkOption {
@@ -1055,6 +1065,12 @@
                                         description = "Allows empty structures in variable declarations.";
                                       };
 
+                                      allow-empty-blank-assignments = lib.mkOption {
+                                        type = types.nullOr types.bool;
+                                        default = null;
+                                        description = "Allow empty literals the blank identifier receives.";
+                                      };
+
                                       explicit-mode = lib.mkOption {
                                         type = types.nullOr types.bool;
                                         default = null;
@@ -1122,14 +1138,17 @@
                                                 pattern = lib.mkOption {
                                                   type = types.nullOr types.str;
                                                   default = null;
+                                                  description = "Pattern";
                                                 };
                                                 pkg = lib.mkOption {
                                                   type = types.nullOr types.str;
                                                   default = null;
+                                                  description = "Package";
                                                 };
                                                 msg = lib.mkOption {
                                                   type = types.nullOr types.str;
                                                   default = null;
+                                                  description = "Message";
                                                 };
                                               };
                                             }
@@ -1713,23 +1732,23 @@
                                                     types.submodule {
                                                       options = {
                                                         debug = lib.mkOption {
-                                                          type = types.nullOr types.string;
+                                                          type = types.nullOr types.str;
                                                           default = null;
                                                         };
                                                         enable = lib.mkOption {
-                                                          type = types.nullOr types.string;
+                                                          type = types.nullOr types.str;
                                                           default = null;
                                                         };
                                                         disable = lib.mkOption {
-                                                          type = types.nullOr types.string;
+                                                          type = types.nullOr types.str;
                                                           default = null;
                                                         };
                                                         failOn = lib.mkOption {
-                                                          type = types.nullOr types.string;
+                                                          type = types.nullOr types.str;
                                                           default = null;
                                                         };
                                                         rules = lib.mkOption {
-                                                          type = types.nullOr types.string;
+                                                          type = types.nullOr types.str;
                                                           default = null;
                                                         };
                                                       };
@@ -1885,7 +1904,7 @@
                                                         length = lib.mkOption {
                                                           type = types.nullOr types.int;
                                                           default = null;
-                                                          description = "Maximum line length.";
+                                                          description = "Maximum line length for godocs, not including the `//`, `/*` or `*/` tokens.";
                                                         };
                                                       };
                                                     }
@@ -1915,6 +1934,8 @@
                                               };
                                             }
                                           );
+                                          default = null;
+                                          description = "A map for setting individual rule options.";
                                         };
                                       };
                                     }
@@ -2158,7 +2179,7 @@
                                               modules = lib.mkOption {
                                                 type = types.nullOr (
                                                   types.listOf (
-                                                    types.attrOf (
+                                                    types.attrsOf (
                                                       types.submodule {
                                                         options = {
                                                           recommendations = lib.mkOption {
@@ -2184,21 +2205,22 @@
                                               versions = lib.mkOption {
                                                 type = types.nullOr (
                                                   types.listOf (
-                                                    types.submodule {
-                                                      options = {
-                                                        version = lib.mkOption {
-                                                          type = types.nullOr types.str;
-                                                          default = null;
-                                                          description = "Version constraint.";
-                                                        };
+                                                    types.attrsOf (
+                                                      types.submodule {
+                                                        options = {
+                                                          version = lib.mkOption {
+                                                            type = types.nullOr types.str;
+                                                            default = null;
+                                                            description = "Version constraint.";
+                                                          };
 
-                                                        reason = lib.mkOption {
-                                                          type = types.nullOr types.str;
-                                                          default = null;
-                                                          description = "Reason why the version constraint exists.";
+                                                          reason = lib.mkOption {
+                                                            type = types.str;
+                                                            description = "Reason why the version constraint exists.";
+                                                          };
                                                         };
-                                                      };
-                                                    }
+                                                      }
+                                                    )
                                                   )
                                                 );
                                                 default = null;
@@ -2359,6 +2381,7 @@
                                     "G404"
                                     "G405"
                                     "G406"
+                                    "G407"
                                     "G408"
                                     "G501"
                                     "G502"
@@ -2685,7 +2708,7 @@
                                       check-escaping-errors = lib.mkOption {
                                         type = types.nullOr types.bool;
                                         default = null;
-                                        description = "Check escaping variables of type error, may cause false positive.";
+                                        description = "Check escaping variables of type error, may cause false positives.";
                                       };
                                     };
                                   }
@@ -2784,6 +2807,7 @@
                                   }
                                 );
                                 default = null;
+                                description = "Use either `reject` or `allow` properties for interfaces matching.";
                               };
 
                               lll = lib.mkOption {
@@ -2820,6 +2844,7 @@
                                   }
                                 );
                                 default = null;
+                                description = "Maintainability index https://docs.microsoft.com/en-us/visualstudio/code-quality/code-metrics-maintainability-index-range-and-meaning?view=vs-2022";
                               };
 
                               makezero = lib.mkOption {
@@ -2997,6 +3022,7 @@
                                   }
                                 );
                                 default = null;
+                                description = "Correct spellings using locale preferences for US or UK. Default is to use a neutral variety of English.";
                               };
 
                               musttag = lib.mkOption {
@@ -3384,6 +3410,7 @@
                                   }
                                 );
                                 default = null;
+                                description = "We do not recommend using this linter before doing performance profiling. For most programs usage of `prealloc` will be premature optimization.";
                               };
 
                               predeclared = lib.mkOption {
@@ -3398,7 +3425,18 @@
                                       qualified-name = lib.mkOption {
                                         type = types.nullOr types.bool;
                                         default = null;
-                                        description = "Include method names and field names (i.e., qualified names) in checks.";
+                                        description = "Include method names and field names in checks.";
+                                      };
+                                      mode = lib.mkOption {
+                                        type = types.nullOr (
+                                          types.listOf (
+                                            types.enum [
+                                              "shadow"
+                                              "declare"
+                                            ]
+                                          )
+                                        );
+                                        default = null;
                                       };
                                     };
                                   }
@@ -3528,10 +3566,12 @@
                                     "indent-error-flow"
                                     "inefficient-map-lookup"
                                     "line-length-limit"
+                                    "marshal-receiver"
                                     "max-control-nesting"
                                     "max-public-structs"
                                     "modifies-parameter"
                                     "modifies-value-receiver"
+                                    "multiline-if-init"
                                     "nested-structs"
                                     "optimize-operands-order"
                                     "package-comments"
@@ -3567,6 +3607,7 @@
                                     "use-any"
                                     "use-errors-new"
                                     "use-fmt-print"
+                                    "use-slices-concat"
                                     "use-slices-sort"
                                     "use-waitgroup-go"
                                     "useless-break"
@@ -3717,7 +3758,7 @@
                                       kv-only = lib.mkOption {
                                         type = types.nullOr types.bool;
                                         default = null;
-                                        description = "Enforce using key-value pairs only (incompatible with attr-only).";
+                                        description = "Report any use of attributes as function call arguments.";
                                       };
 
                                       no-global = lib.mkOption {
@@ -3729,13 +3770,13 @@
                                           ]
                                         );
                                         default = null;
-                                        description = "Enforce not using global loggers.";
+                                        description = "Report the use of global loggers.";
                                       };
 
                                       no-mixed-args = lib.mkOption {
                                         type = types.nullOr types.bool;
                                         default = null;
-                                        description = "Enforce not mixing key-value pairs and attributes.";
+                                        description = "Report the use of both key-value pairs and attributes within a single function call.";
                                       };
 
                                       context = lib.mkOption {
@@ -3747,13 +3788,13 @@
                                           ]
                                         );
                                         default = null;
-                                        description = "Enforce using methods that accept a context.";
+                                        description = "Report the use of functions without a context.Context.";
                                       };
 
                                       static-msg = lib.mkOption {
                                         type = types.nullOr types.bool;
                                         default = null;
-                                        description = "Enforce using static values for log messages.";
+                                        description = "Report dynamic log messages, such as those that are built with fmt.Sprintf.";
                                       };
 
                                       msg-style = lib.mkOption {
@@ -3765,7 +3806,7 @@
                                           ]
                                         );
                                         default = null;
-                                        description = "Enforce message style.";
+                                        description = "Report log messages that do not match a particular style.";
                                       };
 
                                       key-naming-case = lib.mkOption {
@@ -3778,19 +3819,19 @@
                                           ]
                                         );
                                         default = null;
-                                        description = "Enforce a single key naming convention.";
+                                        description = "Report log keys that do not match a particular naming case.";
                                       };
 
                                       attr-only = lib.mkOption {
                                         type = types.nullOr types.bool;
                                         default = null;
-                                        description = "Enforce using attributes only (incompatible with kv-only).";
+                                        description = "Report any use of key-value pairs as function call arguments.";
                                       };
 
                                       no-raw-keys = lib.mkOption {
                                         type = types.nullOr types.bool;
                                         default = null;
-                                        description = "Enforce using constants instead of raw keys.";
+                                        description = "Report the use of string literals as log keys.";
                                       };
 
                                       allowed-keys = lib.mkOption {
@@ -3802,13 +3843,13 @@
                                       forbidden-keys = lib.mkOption {
                                         type = types.nullOr (types.listOf types.str);
                                         default = null;
-                                        description = "Enforce not using specific keys.";
+                                        description = "Report the use of forbidden log keys.";
                                       };
 
                                       args-on-sep-lines = lib.mkOption {
                                         type = types.nullOr types.bool;
                                         default = null;
-                                        description = "Enforce putting arguments on separate lines.";
+                                        description = "Report two or more arguments on the same line.";
                                       };
 
                                       custom-funcs = lib.mkOption {
@@ -4481,13 +4522,14 @@
                                                             )
                                                           );
                                                           default = null;
+                                                          description = "Defines the association between tag name and case.";
                                                         };
                                                       };
                                                     }
                                                   )
                                                 );
                                                 default = null;
-                                                description = "Defines the association between tag name and case.";
+                                                description = "Overrides the default/root configuration.";
                                               };
                                             };
                                           };
@@ -4701,38 +4743,40 @@
                                   types.submodule {
                                     options =
                                       let
-                                        opts = lib.mkOption {
-                                          type = types.nullOr (
-                                            types.submodule {
-                                              options = {
-                                                begin = lib.mkOption {
-                                                  type = types.nullOr types.bool;
-                                                  default = null;
-                                                  description = "Check if `t.Helper()` begins helper function.";
-                                                };
+                                        opts =
+                                          receiver: testingType:
+                                          lib.mkOption {
+                                            type = types.nullOr (
+                                              types.submodule {
+                                                options = {
+                                                  begin = lib.mkOption {
+                                                    type = types.nullOr types.bool;
+                                                    default = null;
+                                                    description = "Check if `${receiver}.Helper()` begins helper function.";
+                                                  };
 
-                                                first = lib.mkOption {
-                                                  type = types.nullOr types.bool;
-                                                  default = null;
-                                                  description = "Check if *testing.T is first param of helper function.";
-                                                };
+                                                  first = lib.mkOption {
+                                                    type = types.nullOr types.bool;
+                                                    default = null;
+                                                    description = "Check if *testing.${testingType} is first param of helper function.";
+                                                  };
 
-                                                name = lib.mkOption {
-                                                  type = types.nullOr types.bool;
-                                                  default = null;
-                                                  description = "Check if *testing.T param has t name.";
+                                                  name = lib.mkOption {
+                                                    type = types.nullOr types.bool;
+                                                    default = null;
+                                                    description = "Check if *testing.${testingType} param has ${receiver} name.";
+                                                  };
                                                 };
-                                              };
-                                            }
-                                          );
-                                          default = null;
-                                        };
+                                              }
+                                            );
+                                            default = null;
+                                          };
                                       in
                                       {
-                                        test = opts;
-                                        benchmark = opts;
-                                        tb = opts;
-                                        fuzz = opts;
+                                        test = opts "t" "T";
+                                        benchmark = opts "b" "B";
+                                        tb = opts "tb" "TB";
+                                        fuzz = opts "f" "F";
                                       };
                                   }
                                 );
@@ -4817,44 +4861,42 @@
 
                                       sql-builders = lib.mkOption {
                                         type = types.nullOr (
-                                          types.attrsOf (
-                                            types.submodule {
-                                              options = {
-                                                squirrel = lib.mkOption {
-                                                  type = types.nullOr types.bool;
-                                                  default = null;
-                                                };
-                                                gorm = lib.mkOption {
-                                                  type = types.nullOr types.bool;
-                                                  default = null;
-                                                };
-                                                sqlx = lib.mkOption {
-                                                  type = types.nullOr types.bool;
-                                                  default = null;
-                                                };
-                                                ent = lib.mkOption {
-                                                  type = types.nullOr types.bool;
-                                                  default = null;
-                                                };
-                                                pgx = lib.mkOption {
-                                                  type = types.nullOr types.bool;
-                                                  default = null;
-                                                };
-                                                bun = lib.mkOption {
-                                                  type = types.nullOr types.bool;
-                                                  default = null;
-                                                };
-                                                sqlboiler = lib.mkOption {
-                                                  type = types.nullOr types.bool;
-                                                  default = null;
-                                                };
-                                                jet = lib.mkOption {
-                                                  type = types.nullOr types.bool;
-                                                  default = null;
-                                                };
+                                          types.submodule {
+                                            options = {
+                                              squirrel = lib.mkOption {
+                                                type = types.nullOr types.bool;
+                                                default = null;
                                               };
-                                            }
-                                          )
+                                              gorm = lib.mkOption {
+                                                type = types.nullOr types.bool;
+                                                default = null;
+                                              };
+                                              sqlx = lib.mkOption {
+                                                type = types.nullOr types.bool;
+                                                default = null;
+                                              };
+                                              ent = lib.mkOption {
+                                                type = types.nullOr types.bool;
+                                                default = null;
+                                              };
+                                              pgx = lib.mkOption {
+                                                type = types.nullOr types.bool;
+                                                default = null;
+                                              };
+                                              bun = lib.mkOption {
+                                                type = types.nullOr types.bool;
+                                                default = null;
+                                              };
+                                              sqlboiler = lib.mkOption {
+                                                type = types.nullOr types.bool;
+                                                default = null;
+                                              };
+                                              jet = lib.mkOption {
+                                                type = types.nullOr types.bool;
+                                                default = null;
+                                              };
+                                            };
+                                          }
                                         );
                                         default = null;
                                       };
@@ -5465,6 +5507,7 @@
                                   )
                                 );
                                 default = null;
+                                description = "The custom section can be used to define linter plugins to be loaded at runtime. See README of golangci-lint for more information. Each custom linter should have a unique name.";
                               };
                             };
                           }
@@ -5863,7 +5906,7 @@
                       fix = lib.mkOption {
                         type = types.nullOr types.bool;
                         default = null;
-                        description = "Fix found issues (if it's supported by the linter).";
+                        description = "Apply the fixes detected by the linters and formatters (if it's supported by the linter).";
                       };
 
                       uniq-by-line = lib.mkOption {
@@ -5889,7 +5932,7 @@
                     options = {
                       default = lib.mkOption {
                         type = types.str;
-                        description = "Set the default severity for issues. If severity rules are defined and the issues do not match or no severity is provided to the rule this will be the default severity applied.";
+                        description = "Set the default severity for issues. If severity rules are defined and the issues do not match or no severity is provided to the rule this will be the default severity applied. Severities should match the supported severity names of the selected out format.";
                       };
 
                       rules = lib.mkOption {
@@ -5931,7 +5974,7 @@
                           )
                         );
                         default = null;
-                        description = "Severity rules.";
+                        description = "When a list of severity rules are provided, severity information will be added to lint issues. Severity rules have the same filtering capability as exclude rules except you are allowed to specify one matcher per severity rule. Only affects out formats that support setting severity information.";
                       };
                     };
                   }

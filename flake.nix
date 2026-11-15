@@ -36,10 +36,18 @@
     synergy.lib.mkFlake {
       inherit inputs;
       src = ./dogfood;
-      eval = {lib, ...}: {
+      eval = {
+        config,
+        lib,
+        ...
+      }: {
+        synergy.mkPkgsForSystem = system:
+          import nixpkgs {
+            inherit system;
+            overlays = [config.overlays.harmony.scorecard];
+          };
+
         synergy.export = {
-          # nixago is exported so downstream flakes can generate config files
-          # from nixago-compatible requests
           lib = v: v.synergy // {inherit (v.harmony) nixago;};
 
           devShells = cfg: (builtins.mapAttrs (
