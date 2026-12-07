@@ -243,6 +243,10 @@
             disabled = true;
           }
           {
+            name = "multiline-if-init";
+            disabled = true;
+          }
+          {
             name = "package-comments";
             disabled = true;
           }
