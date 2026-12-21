@@ -39,7 +39,8 @@ pkgs.writeShellApplication {
     # first sed removes all lines except the one containing the updates in a nearly valid json
     # (markers are matched by prefix: renovate 44 appends ", baseBranch=" to the repository tag)
     # second sed replaces "config: {" with only "{" so json is valid
-    # then jq simplifies the output
+    # then jq simplifies the output: one object per available update (newVersion, updateType)
+    # and one per dependency renovate could not check (skipReason), e.g. when no GitHub token is set
     echo "$OUTPUT" \
       | sed -n '/DEBUG: packageFiles with updates (repository=local/,/DEBUG: detectSemanticCommits() (repository=local/{//!p;}' \
       | sed '1s/.*/{/' \
@@ -49,15 +50,19 @@ pkgs.writeShellApplication {
             .value[] | {
                 source: .packageFile
             } + (
-                .deps[] | select((.updates | length) > 0) | {
+                .deps[] | select((.updates | length) > 0 or .skipReason != null) | {
                     name: .depName,
                     pkg: .packageName,
-                    currentVersion: (.currentVersion // .currentDigest),
+                    currentVersion: (.currentVersion // .currentValue // .currentDigest),
                 } + (
-                    .updates[] | {
-                        newVersion: (.newVersion // .newDigest),
-                        updateType: .updateType,
-                    }
+                    if (.updates | length) > 0 then
+                        .updates[] | {
+                            newVersion: (.newVersion // .newDigest),
+                            updateType: .updateType,
+                        }
+                    else
+                        { skipReason: .skipReason }
+                    end
                 )
             )
         )'

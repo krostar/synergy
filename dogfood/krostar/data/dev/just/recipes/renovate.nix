@@ -16,11 +16,19 @@
         renovate-config-validator
 
         diff="$(renovate-diff)"
-        if [ "$diff" == "" ]; then
+
+        # dependencies renovate could not check (e.g. missing GitHub token): warn, do not fail
+        skipped="$(echo "$diff" | jq -r 'select(.skipReason != null) | "[" + .plugin + "] " + .source + ": skipped " + .name + " " + (.currentVersion // "?") + " (" + .skipReason + ")"')"
+        if [ "$skipped" != "" ]; then
+          >&2 echo "$skipped"
+        fi
+
+        updates="$(echo "$diff" | jq -r 'select(.newVersion != null) | "[" + .plugin + "] " + .source + ": newer " + .updateType + " for " + .name + " " + .currentVersion + " -> " + .newVersion')"
+        if [ "$updates" == "" ]; then
           exit 0
         fi
 
-        echo "$diff" | jq -r '"[" + .plugin + "] " + .source + ": newer " + .updateType + " for " + .name + " " + .currentVersion + " -> " + .newVersion'
+        echo "$updates"
         exit 1
       '';
     });
