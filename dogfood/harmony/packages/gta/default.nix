@@ -5,13 +5,13 @@
 }:
 pkgs.buildGoModule rec {
   pname = "gta";
-  version = "0.2.0";
+  version = "0.3.0";
 
   src = pkgs.fetchFromGitHub {
     owner = "digitalocean";
     repo = "gta";
     tag = "v${version}";
-    hash = "sha256-BJ13Mm6YeicQO7+jOhM7eg8pmy9pKfxVxH6035/zCPo=";
+    hash = "sha256-zh31/ccK6P43pwcU+2kFkXxO6Ws0mCRFy4/upQ13gvQ=";
   };
 
   subPackages = ["cmd/gta"];
