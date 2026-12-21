@@ -26,11 +26,14 @@
 #    - Extract the appropriate result based on whether its systemized or systemless
 #    - Apply the provided transformation function
 # 4. Collecting all functions into a flat list so it can be used with 'imports'
-sources: moduleName: systemized: applyResult:
+sources:
+moduleName:
+systemized:
+applyResult:
 lib.attrsets.collect builtins.isFunction (
   builtins.mapAttrs (
     unitName: modulesSources:
-    # check if this unit's sources contains the requested module
+      # check if this unit's sources contains the requested module
       if builtins.hasAttr moduleName modulesSources
       then let
         setDefaultModuleLocation = keys: file: {config, ...}: let

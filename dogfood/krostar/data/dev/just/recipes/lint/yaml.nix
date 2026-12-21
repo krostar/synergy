@@ -11,14 +11,11 @@ in
     yamllint = let
       cfg = data.${pkgs.stdenv.hostPlatform.system}.ci.linters.yamllint;
 
-      inherit
-        (nixago.make {
-          inherit pkgs;
-          file = nixago.files.yamllint;
-          data = cfg.settings;
-        })
-        configFile
-        ;
+      inherit (nixago.make {
+        inherit pkgs;
+        file = nixago.files.yamllint;
+        data = cfg.settings;
+      }) configFile;
     in {
       inherit (cfg) enable;
       groups = ["yaml"];

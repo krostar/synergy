@@ -41,5 +41,6 @@
 #          };
 #          "main.nix" = "/project/synergy/main.nix";
 #        }
-basePath: sources:
+basePath:
+sources:
 lib.attrsets.mapAttrsRecursive (keys: _: basePath + "/${builtins.concatStringsSep "/" keys}") sources

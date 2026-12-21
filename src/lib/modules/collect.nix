@@ -32,8 +32,8 @@ let
   removeDotNixFromKeys = root.attrsets.renameAttrKeys (v: lib.strings.removeSuffix ".nix" v);
 in
   src:
-  # move "default" attribute value up one level in the hierarchy
-  # example: { dir = { default = source; }; } -> { dir = source; }
+    # move "default" attribute value up one level in the hierarchy
+    # example: { dir = { default = source; }; } -> { dir = source; }
     root.attrsets.liftKey "default" (
       removeDotNixFromKeys (
         root.sources.collect src (

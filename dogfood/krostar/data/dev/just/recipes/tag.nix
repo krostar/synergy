@@ -10,14 +10,11 @@ in {
   tag = let
     cfg = data.${pkgs.stdenv.hostPlatform.system}.dev.git-cliff;
 
-    inherit
-      (nixago.make {
-        inherit pkgs;
-        file = nixago.files.git-cliff;
-        data = cfg.settings;
-      })
-      configFile
-      ;
+    inherit (nixago.make {
+      inherit pkgs;
+      file = nixago.files.git-cliff;
+      data = cfg.settings;
+    }) configFile;
   in {
     inherit (cfg) enable;
     parameters = [''+BUMP="auto"''];

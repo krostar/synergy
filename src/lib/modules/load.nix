@@ -14,31 +14,32 @@
 pkgs: let
   systemized = pkgs != null;
 
-  units = builtins.mapAttrs (_: modules: (let
-    unit =
-      builtins.mapAttrs (
-        _: source: (
-          root.modules.import {
-            inherit source;
+  units =
+    builtins.mapAttrs (_: modules: (let
+      unit =
+        builtins.mapAttrs (
+          _: source: (
+            root.modules.import {
+              inherit source;
 
-            args =
-              args
-              // {
-                # provide access to itself (unit)
-                # and other units for cross-units dependencies (units)
-                inherit units unit;
-                # provide access to synergy library functions
-                synergy-lib = root;
-              }
-              # conditionally add nixpkgs in systemized mode
-              // (lib.attrsets.optionalAttrs systemized {inherit pkgs;});
-          }
+              args =
+                args
+                // {
+                  # provide access to itself (unit)
+                  # and other units for cross-units dependencies (units)
+                  inherit units unit;
+                  # provide access to synergy library functions
+                  synergy-lib = root;
+                }
+                # conditionally add nixpkgs in systemized mode
+                // (lib.attrsets.optionalAttrs systemized {inherit pkgs;});
+            }
+          )
         )
-      )
-      modules;
-  in
-    unit))
-  sources;
+        modules;
+    in
+      unit))
+    sources;
 in
   # return the complete hierarchy of instantiated modules
   # final structure: { <unitName> = { <moduleName> = <module>; }; }
