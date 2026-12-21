@@ -37,10 +37,11 @@ pkgs.writeShellApplication {
 
     # renovate prints all sort of debug information, part of it are the updates we are looking for
     # first sed removes all lines except the one containing the updates in a nearly valid json
+    # (markers are matched by prefix: renovate 44 appends ", baseBranch=" to the repository tag)
     # second sed replaces "config: {" with only "{" so json is valid
     # then jq simplifies the output
     echo "$OUTPUT" \
-      | sed -n '/DEBUG: packageFiles with updates (repository=local)/,/DEBUG: detectSemanticCommits() (repository=local)/{//!p;}' \
+      | sed -n '/DEBUG: packageFiles with updates (repository=local/,/DEBUG: detectSemanticCommits() (repository=local/{//!p;}' \
       | sed '1s/.*/{/' \
       | jq '. | to_entries[] | {
             plugin:.key
