@@ -17,10 +17,10 @@
             };
 
             plugins = lib.mkOption {
-              type = lib.types.nullOr (lib.types.listOf lib.types.str);
+              type = lib.types.nullOr (lib.types.listOf (lib.types.either lib.types.str (lib.types.attrsOf lib.types.raw)));
               default = null;
               example = lib.literalExpression ''[ "commitlint-plugin-jira-rules" ]'';
-              description = "List of plugins to load.";
+              description = "List of plugins to load; resolvable ids or inline plugin objects with a `rules` attribute.";
             };
 
             rules = lib.mkOption {
@@ -54,13 +54,28 @@
                         type = lib.types.nullOr lib.types.str;
                         default = null;
                       };
+                      parserOpts = lib.mkOption {
+                        type = lib.types.nullOr lib.types.raw;
+                        default = null;
+                        description = "Options passed to the conventional-commits parser.";
+                      };
+                      parser = lib.mkOption {
+                        type = lib.types.nullOr lib.types.raw;
+                        default = null;
+                        description = "Parser to use instead of the preset's default one.";
+                      };
+                      presetConfig = lib.mkOption {
+                        type = lib.types.nullOr lib.types.raw;
+                        default = null;
+                        description = "Configuration passed to the conventional-changelog preset.";
+                      };
                     };
                   }
                 )
               );
               default = null;
               example = "conventional-changelog-atom";
-              description = "The parser preset to use; either a preset name string or an object with name/path fields.";
+              description = "The parser preset to use; either a preset name string or an object with name/path/parserOpts/parser/presetConfig fields.";
             };
 
             formatter = lib.mkOption {
@@ -87,6 +102,51 @@
               default = null;
               example = lib.literalExpression ''[ "(WIP)" ]'';
               description = "List of strings or regex patterns. Matching commits will be ignored.";
+            };
+
+            prompt = lib.mkOption {
+              type = lib.types.nullOr (
+                lib.types.submodule {
+                  options = {
+                    settings = lib.mkOption {
+                      type = lib.types.nullOr (
+                        lib.types.submodule {
+                          options = {
+                            scopeEnumSeparator = lib.mkOption {
+                              type = lib.types.nullOr lib.types.str;
+                              default = null;
+                              description = "Separator used between multiple scopes.";
+                            };
+                            enableMultipleScopes = lib.mkOption {
+                              type = lib.types.nullOr lib.types.bool;
+                              default = null;
+                              description = "Whether more than one scope can be selected.";
+                            };
+                            useExclamationMark = lib.mkOption {
+                              type = lib.types.nullOr lib.types.bool;
+                              default = null;
+                              description = "Whether breaking changes are marked with `!` in the header.";
+                            };
+                          };
+                        }
+                      );
+                      default = null;
+                    };
+                    messages = lib.mkOption {
+                      type = lib.types.nullOr (lib.types.attrsOf lib.types.str);
+                      default = null;
+                      description = "Prompt messages, keyed by message id.";
+                    };
+                    questions = lib.mkOption {
+                      type = lib.types.nullOr (lib.types.attrsOf lib.types.raw);
+                      default = null;
+                      description = "Prompt questions, keyed by question name (type, scope, subject, ...); each has description, messages, enum and emojiInHeader.";
+                    };
+                  };
+                }
+              );
+              default = null;
+              description = "Interactive prompt configuration used by @commitlint/prompt and @commitlint/cz-commitlint.";
             };
           };
         };
