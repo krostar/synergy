@@ -27,6 +27,7 @@
       "gocyclo"
       "godot"
       "goheader"
+      "gomodguard"
       "ireturn"
       "lll"
       "loggercheck"
