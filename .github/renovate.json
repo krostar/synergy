@@ -9,5 +9,20 @@
   },
   "lockFileMaintenance": {
     "enabled": true
-  }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Nix packages pinned with fetchFromGitHub { owner; repo; tag = \"v${version}\"; }",
+      "managerFilePatterns": [
+        "/^dogfood/harmony/packages/.+/default\\.nix$/"
+      ],
+      "matchStrings": [
+        "version = \"(?<currentValue>[^\"]+)\";[\\s\\S]*?owner = \"(?<owner>[^\"]+)\";\\s*repo = \"(?<repo>[^\"]+)\";"
+      ],
+      "depNameTemplate": "{{owner}}/{{repo}}",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ]
 }

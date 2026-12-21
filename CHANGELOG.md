@@ -5,6 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-21
+
+### Added
+
+- Add gta and diff in go tester
+- Add OpenTofu, tflint, and trivy tooling
+- Add terraform lint and test recipes
+- Add system-manager configuration collector
+
+### Changed
+
+- Propagate command groups to the wrapper recipe
+- Update golangci-lint schema and mirror it in the collector
+- Update golangci-lint schema and audit the collector
+- Update dependencies
+- Disable revive multiline-if-init rule
+- Update dependencies
+- Reformat nix files with alejandra 5
+- Update golangci-lint schema and mirror it in the collector
+- Show deps ignored and reason
+- Bump gta to 0.3.0
+- Update commitlint npm dependencies
+- Update commitlint schema and mirror it in the collector
+- Enable lock file maintenance
+- Track fetchFromGitHub pins of nix packages
+
+### Fixed
+
+- Fix useless escape sequence
+- Fix broken sops generator
+- Apply correct formatting rules
+- Source flake-checker from nixpkgs to drop deprecation warnings
+- Match the debug markers printed by renovate 44
+
+### Removed
+
+- Remove mdformat-tables
+
 ## [0.5.0] - 2026-08-09
 
 ### Added
@@ -118,3 +156,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Lint with strict flag enabled
+
