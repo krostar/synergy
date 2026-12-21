@@ -179,7 +179,7 @@ close({
 		exclusions?: close({
 			generated?:     "strict" | "lax" | "disable"
 			"warn-unused"?: bool
-			presets?: [..."comments" | "std-error-handling" | "common-false-positives" | "legacy"]
+			presets?:       [..."comments" | "std-error-handling" | "common-false-positives" | "legacy"]
 			rules?: [...matchN(>=1, [{
 				path!: _
 				...
@@ -198,12 +198,12 @@ close({
 			}]) & {
 				path?:          string
 				"path-except"?: string
-				linters?: [...#."linter-names"]
-				text?:   string
-				source?: string
+				linters?:       [...#."linter-names"]
+				text?:          string
+				source?:        string
 				...
 			}]
-			paths?: [...string]
+			paths?:          [...string]
 			"paths-except"?: [...string]
 		})
 	})
@@ -218,8 +218,8 @@ close({
 			golines?:   _#defs."/definitions/settings/definitions/golinesSettings"
 		})
 		exclusions?: close({
-			generated?: "strict" | "lax" | "disable"
-			paths?: [...string]
+			generated?:     "strict" | "lax" | "disable"
+			paths?:         [...string]
 			"warn-unused"?: bool
 		})
 	})
@@ -283,9 +283,9 @@ close({
 			severity!:      string
 			path?:          string
 			"path-except"?: string
-			linters?: [...#."linter-names"]
-			text?:   string
-			source?: string
+			linters?:       [...#."linter-names"]
+			text?:          string
+			source?:        string
 		})]
 	})
 })
@@ -295,36 +295,889 @@ close({
 // Usable formatter names.
 #: "formatter-names": "gci" | "gofmt" | "gofumpt" | "goimports" | "golines" | "swaggo"
 
-#: "gocritic-checks": "appendAssign" | "appendCombine" | "argOrder" | "assignOp" | "badCall" | "badCond" | "badLock" | "badRegexp" | "badSorting" | "badSyncOnceFunc" | "boolExprSimplify" | "builtinShadow" | "builtinShadowDecl" | "captLocal" | "caseOrder" | "codegenComment" | "commentFormatting" | "commentedOutCode" | "commentedOutImport" | "defaultCaseOrder" | "deferInLoop" | "deferUnlambda" | "deprecatedComment" | "docStub" | "dupArg" | "dupBranchBody" | "dupCase" | "dupImport" | "dupOption" | "dupSubExpr" | "dynamicFmtString" | "elseif" | "emptyDecl" | "emptyFallthrough" | "emptyStringTest" | "equalFold" | "evalOrder" | "exitAfterDefer" | "exposedSyncMutex" | "externalErrorReassign" | "filepathJoin" | "flagDeref" | "flagName" | "hexLiteral" | "httpNoBody" | "hugeParam" | "ifElseChain" | "importShadow" | "indexAlloc" | "initClause" | "mapKey" | "methodExprCall" | "nestingReduce" | "newDeref" | "nilValReturn" | "octalLiteral" | "offBy1" | "paramTypeCombine" | "preferDecodeRune" | "preferFilepathJoin" | "preferFprint" | "preferStringWriter" | "preferWriteByte" | "ptrToRefParam" | "rangeAppendAll" | "rangeExprCopy" | "rangeValCopy" | "redundantSprint" | "regexpMust" | "regexpPattern" | "regexpSimplify" | "returnAfterHttpError" | "ruleguard" | "singleCaseSwitch" | "sliceClear" | "sloppyLen" | "sloppyReassign" | "sloppyTypeAssert" | "sortSlice" | "sprintfQuotedString" | "sqlQuery" | "stringConcatSimplify" | "stringXbytes" | "stringsCompare" | "switchTrue" | "syncMapLoadAndDelete" | "timeExprSimplify" | "todoCommentWithoutDetail" | "tooManyResultsChecker" | "truncateCmp" | "typeAssertChain" | "typeDefFirst" | "typeSwitchVar" | "typeUnparen" | "uncheckedInlineErr" | "underef" | "unlabelStmt" | "unlambda" | "unnamedResult" | "unnecessaryBlock" | "unnecessaryDefer" | "unslice" | "valSwap" | "weakCond" | "whyNoLint" | "wrapperFunc" | "yodaStyleExpr" | "zeroByteRepeat"
+#: "gocritic-checks": "appendAssign" |
+	"appendCombine" |
+	"argOrder" |
+	"assignOp" |
+	"badCall" |
+	"badCond" |
+	"badLock" |
+	"badRegexp" |
+	"badSorting" |
+	"badSyncOnceFunc" |
+	"boolExprSimplify" |
+	"builtinShadow" |
+	"builtinShadowDecl" |
+	"captLocal" |
+	"caseOrder" |
+	"codegenComment" |
+	"commentFormatting" |
+	"commentedOutCode" |
+	"commentedOutImport" |
+	"defaultCaseOrder" |
+	"deferInLoop" |
+	"deferUnlambda" |
+	"deprecatedComment" |
+	"docStub" |
+	"dupArg" |
+	"dupBranchBody" |
+	"dupCase" |
+	"dupImport" |
+	"dupOption" |
+	"dupSubExpr" |
+	"dynamicFmtString" |
+	"elseif" |
+	"emptyDecl" |
+	"emptyFallthrough" |
+	"emptyStringTest" |
+	"equalFold" |
+	"evalOrder" |
+	"exitAfterDefer" |
+	"exposedSyncMutex" |
+	"externalErrorReassign" |
+	"filepathJoin" |
+	"flagDeref" |
+	"flagName" |
+	"hexLiteral" |
+	"httpNoBody" |
+	"hugeParam" |
+	"ifElseChain" |
+	"importShadow" |
+	"indexAlloc" |
+	"initClause" |
+	"mapKey" |
+	"methodExprCall" |
+	"nestingReduce" |
+	"newDeref" |
+	"nilValReturn" |
+	"octalLiteral" |
+	"offBy1" |
+	"paramTypeCombine" |
+	"preferDecodeRune" |
+	"preferFilepathJoin" |
+	"preferFprint" |
+	"preferStringWriter" |
+	"preferWriteByte" |
+	"ptrToRefParam" |
+	"rangeAppendAll" |
+	"rangeExprCopy" |
+	"rangeValCopy" |
+	"redundantSprint" |
+	"regexpMust" |
+	"regexpPattern" |
+	"regexpSimplify" |
+	"returnAfterHttpError" |
+	"ruleguard" |
+	"singleCaseSwitch" |
+	"sliceClear" |
+	"sloppyLen" |
+	"sloppyReassign" |
+	"sloppyTypeAssert" |
+	"sortSlice" |
+	"sprintfQuotedString" |
+	"sqlQuery" |
+	"stringConcatSimplify" |
+	"stringXbytes" |
+	"stringsCompare" |
+	"switchTrue" |
+	"syncMapLoadAndDelete" |
+	"timeExprSimplify" |
+	"todoCommentWithoutDetail" |
+	"tooManyResultsChecker" |
+	"truncateCmp" |
+	"typeAssertChain" |
+	"typeDefFirst" |
+	"typeSwitchVar" |
+	"typeUnparen" |
+	"uncheckedInlineErr" |
+	"underef" |
+	"unlabelStmt" |
+	"unlambda" |
+	"unnamedResult" |
+	"unnecessaryBlock" |
+	"unnecessaryDefer" |
+	"unslice" |
+	"valSwap" |
+	"weakCond" |
+	"whyNoLint" |
+	"wrapperFunc" |
+	"yodaStyleExpr" |
+	"zeroByteRepeat"
 
 #: "gocritic-tags": "diagnostic" | "style" | "performance" | "experimental" | "opinionated" | "security"
 
-#: "godoclint-rules": "pkg-doc" | "single-pkg-doc" | "require-pkg-doc" | "start-with-name" | "require-doc" | "deprecated" | "max-len" | "no-unused-link" | "require-stdlib-doclink"
+#: "godoclint-rules": "pkg-doc" |
+	"single-pkg-doc" |
+	"require-pkg-doc" |
+	"start-with-name" |
+	"require-doc" |
+	"deprecated" |
+	"max-len" |
+	"no-unused-link" |
+	"require-stdlib-doclink"
 
-#: "gosec-rules": "G101" | "G102" | "G103" | "G104" | "G106" | "G107" | "G108" | "G109" | "G110" | "G111" | "G112" | "G113" | "G114" | "G115" | "G116" | "G117" | "G118" | "G119" | "G120" | "G121" | "G122" | "G123" | "G124" | "G201" | "G202" | "G203" | "G204" | "G301" | "G302" | "G303" | "G304" | "G305" | "G306" | "G307" | "G401" | "G402" | "G403" | "G404" | "G405" | "G406" | "G407" | "G408" | "G501" | "G502" | "G503" | "G504" | "G505" | "G506" | "G507" | "G601" | "G602" | "G701" | "G702" | "G703" | "G704" | "G705" | "G706" | "G707" | "G708" | "G709" | "G710"
+#: "gosec-rules": "G101" |
+	"G102" |
+	"G103" |
+	"G104" |
+	"G106" |
+	"G107" |
+	"G108" |
+	"G109" |
+	"G110" |
+	"G111" |
+	"G112" |
+	"G113" |
+	"G114" |
+	"G115" |
+	"G116" |
+	"G117" |
+	"G118" |
+	"G119" |
+	"G120" |
+	"G121" |
+	"G122" |
+	"G123" |
+	"G124" |
+	"G125" |
+	"G201" |
+	"G202" |
+	"G203" |
+	"G204" |
+	"G301" |
+	"G302" |
+	"G303" |
+	"G304" |
+	"G305" |
+	"G306" |
+	"G307" |
+	"G401" |
+	"G402" |
+	"G403" |
+	"G404" |
+	"G405" |
+	"G406" |
+	"G407" |
+	"G408" |
+	"G501" |
+	"G502" |
+	"G503" |
+	"G504" |
+	"G505" |
+	"G506" |
+	"G507" |
+	"G601" |
+	"G602" |
+	"G701" |
+	"G702" |
+	"G703" |
+	"G704" |
+	"G705" |
+	"G706" |
+	"G707" |
+	"G708" |
+	"G709" |
+	"G710"
 
-#: "govet-analyzers": "appends" | "asmdecl" | "assign" | "atomic" | "atomicalign" | "bools" | "buildtag" | "cgocall" | "composites" | "copylocks" | "deepequalerrors" | "defers" | "directive" | "errorsas" | "fieldalignment" | "findcall" | "framepointer" | "hostport" | "httpmux" | "httpresponse" | "ifaceassert" | "inline" | "loopclosure" | "lostcancel" | "nilfunc" | "nilness" | "printf" | "reflectvaluecompare" | "shadow" | "shift" | "sigchanyzer" | "slog" | "sortslice" | "stdmethods" | "stdversion" | "stringintconv" | "structtag" | "testinggoroutine" | "tests" | "timeformat" | "unmarshal" | "unreachable" | "unsafeptr" | "unusedresult" | "unusedwrite" | "waitgroup"
+#: "govet-analyzers": "appends" |
+	"asmdecl" |
+	"assign" |
+	"atomic" |
+	"atomicalign" |
+	"bools" |
+	"buildtag" |
+	"cgocall" |
+	"composites" |
+	"copylocks" |
+	"deepequalerrors" |
+	"defers" |
+	"directive" |
+	"errorsas" |
+	"fieldalignment" |
+	"findcall" |
+	"framepointer" |
+	"hostport" |
+	"httpmux" |
+	"httpresponse" |
+	"ifaceassert" |
+	"inline" |
+	"loopclosure" |
+	"lostcancel" |
+	"nilfunc" |
+	"nilness" |
+	"printf" |
+	"reflectvaluecompare" |
+	"shadow" |
+	"shift" |
+	"sigchanyzer" |
+	"slog" |
+	"sortslice" |
+	"stdmethods" |
+	"stdversion" |
+	"stringintconv" |
+	"structtag" |
+	"testinggoroutine" |
+	"tests" |
+	"timeformat" |
+	"unmarshal" |
+	"unreachable" |
+	"unsafeptr" |
+	"unusedresult" |
+	"unusedwrite" |
+	"waitgroup"
 
 #: "iface-analyzers": "identical" | "unused" | "opaque" | "unexported" | "unusedmethod"
 
 // Usable linter names.
-#: "linter-names": matchN(>=1, ["arangolint" | "asasalint" | "asciicheck" | "bidichk" | "bodyclose" | "canonicalheader" | "clickhouselint" | "containedctx" | "contextcheck" | "copyloopvar" | "cyclop" | "decorder" | "depguard" | "dogsled" | "dupl" | "dupword" | "durationcheck" | "embeddedstructfieldcheck" | "errcheck" | "errchkjson" | "errname" | "errorlint" | "exhaustive" | "exhaustruct" | "exhaustruct_v5" | "exptostd" | "fatcontext" | "forbidigo" | "forcetypeassert" | "funcorder" | "funlen" | "ginkgolinter" | "gocheckcompilerdirectives" | "gochecknoglobals" | "gochecknoinits" | "gochecksumtype" | "gocognit" | "goconst" | "gocritic" | "gocyclo" | "godoclint" | "godot" | "godox" | "err113" | "goheader" | "gomoddirectives" | "gomodguard" | "gomodguard_v2" | "goprintffuncname" | "gosec" | "gosimple" | "gosmopolitan" | "govet" | "grouper" | "iface" | "importas" | "inamedparam" | "ineffassign" | "interfacebloat" | "intrange" | "iotamixing" | "ireturn" | "lll" | "loggercheck" | "maintidx" | "makezero" | "mirror" | "misspell" | "mnd" | "modernize" | "musttag" | "nakedret" | "nestif" | "nilerr" | "nilnesserr" | "nilnil" | "nlreturn" | "noctx" | "noinlineerr" | "nolintlint" | "nonamedreturns" | "nosprintfhostport" | "paralleltest" | "perfsprint" | "prealloc" | "predeclared" | "promlinter" | "protogetter" | "reassign" | "recvcheck" | "revive" | "rowserrcheck" | "sloglint" | "sqlclosecheck" | "staticcheck" | "stylecheck" | "tagalign" | "tagliatelle" | "testableexamples" | "testifylint" | "testpackage" | "thelper" | "tparallel" | "unconvert" | "unparam" | "unused" | "usestdlibvars" | "usetesting" | "varnamelen" | "wastedassign" | "whitespace" | "wrapcheck" | "wsl" | "wsl_v5" | "zerologlint", string])
+#: "linter-names": matchN(>=1, [
+	"arangolint" |
+		"asasalint" |
+		"asciicheck" |
+		"bidichk" |
+		"bodyclose" |
+		"canonicalheader" |
+		"clickhouselint" |
+		"containedctx" |
+		"contextcheck" |
+		"copyloopvar" |
+		"cyclop" |
+		"decorder" |
+		"depguard" |
+		"dogsled" |
+		"dupl" |
+		"dupword" |
+		"durationcheck" |
+		"embeddedstructfieldcheck" |
+		"errcheck" |
+		"errchkjson" |
+		"errname" |
+		"errorlint" |
+		"exhaustive" |
+		"exhaustruct" |
+		"exhaustruct_v5" |
+		"exptostd" |
+		"fatcontext" |
+		"forbidigo" |
+		"forcetypeassert" |
+		"funcorder" |
+		"funlen" |
+		"ginkgolinter" |
+		"gocheckcompilerdirectives" |
+		"gochecknoglobals" |
+		"gochecknoinits" |
+		"gochecksumtype" |
+		"gocognit" |
+		"goconst" |
+		"gocritic" |
+		"gocyclo" |
+		"godoclint" |
+		"godot" |
+		"godox" |
+		"err113" |
+		"goheader" |
+		"gomoddirectives" |
+		"gomodguard" |
+		"gomodguard_v2" |
+		"goprintffuncname" |
+		"gosec" |
+		"gosimple" |
+		"gosmopolitan" |
+		"govet" |
+		"grouper" |
+		"iface" |
+		"importas" |
+		"inamedparam" |
+		"ineffassign" |
+		"interfacebloat" |
+		"intrange" |
+		"iotamixing" |
+		"ireturn" |
+		"lll" |
+		"loggercheck" |
+		"maintidx" |
+		"makezero" |
+		"mirror" |
+		"misspell" |
+		"mnd" |
+		"modernize" |
+		"musttag" |
+		"nakedret" |
+		"nestif" |
+		"nilerr" |
+		"nilnesserr" |
+		"nilnil" |
+		"nlreturn" |
+		"noctx" |
+		"noinlineerr" |
+		"nolintlint" |
+		"nonamedreturns" |
+		"nosprintfhostport" |
+		"paralleltest" |
+		"perfsprint" |
+		"prealloc" |
+		"predeclared" |
+		"promlinter" |
+		"protogetter" |
+		"reassign" |
+		"recvcheck" |
+		"revive" |
+		"rowserrcheck" |
+		"sloglint" |
+		"sqlclosecheck" |
+		"staticcheck" |
+		"stylecheck" |
+		"tagalign" |
+		"tagliatelle" |
+		"testableexamples" |
+		"testifylint" |
+		"testpackage" |
+		"thelper" |
+		"tparallel" |
+		"unconvert" |
+		"unparam" |
+		"unused" |
+		"usestdlibvars" |
+		"usetesting" |
+		"varnamelen" |
+		"wastedassign" |
+		"whitespace" |
+		"wrapcheck" |
+		"wsl" |
+		"wsl_v5" |
+		"zerologlint",
+	string,
+])
 
-#: "modernize-analyzers": "any" | "atomictypes" | "embedlit" | "errorsastype" | "forvar" | "importcomment" | "mapsloop" | "minmax" | "newexpr" | "omitzero" | "plusbuild" | "rangeint" | "reflecttypeassert" | "reflecttypefor" | "slicesbackward" | "slicesclip" | "slicescontains" | "slicessort" | "stditerators" | "stringscut" | "stringscutprefix" | "stringsseq" | "stringsbuilder" | "testingcontext" | "unsafefuncs" | "waitgroupgo"
+#: "modernize-analyzers": "any" |
+	"atomictypes" |
+	"embedlit" |
+	"errorsastype" |
+	"forvar" |
+	"importcomment" |
+	"mapsloop" |
+	"minmax" |
+	"newexpr" |
+	"omitzero" |
+	"plusbuild" |
+	"rangeint" |
+	"reflecttypeassert" |
+	"reflecttypefor" |
+	"slicesbackward" |
+	"slicesclip" |
+	"slicescontains" |
+	"slicessort" |
+	"stditerators" |
+	"stringscut" |
+	"stringscutprefix" |
+	"stringsseq" |
+	"stringsbuilder" |
+	"testingcontext" |
+	"unsafefuncs" |
+	"waitgroupgo"
 
 #: "relative-path-modes": "gomod" | "gitroot" | "cfg" | "wd"
 
-#: "revive-rules": "add-constant" | "argument-limit" | "atomic" | "banned-characters" | "bare-return" | "blank-imports" | "bool-literal-in-expr" | "call-to-gc" | "cognitive-complexity" | "comment-spacings" | "comments-density" | "confusing-naming" | "confusing-results" | "constant-logical-expr" | "context-as-argument" | "context-keys-type" | "cyclomatic" | "datarace" | "deep-exit" | "defer" | "dot-imports" | "duplicated-imports" | "early-return" | "empty-block" | "empty-lines" | "enforce-map-style" | "enforce-repeated-arg-type-style" | "enforce-slice-style" | "enforce-switch-style" | "epoch-naming" | "error-naming" | "error-return" | "error-strings" | "errorf" | "exported" | "file-header" | "file-length-limit" | "filename-format" | "flag-parameter" | "forbidden-call-in-wg-go" | "function-length" | "function-result-limit" | "get-return" | "identical-branches" | "identical-ifelseif-branches" | "identical-ifelseif-conditions" | "identical-switch-branches" | "identical-switch-conditions" | "if-return" | "import-alias-naming" | "import-shadowing" | "imports-blocklist" | "increment-decrement" | "indent-error-flow" | "inefficient-map-lookup" | "line-length-limit" | "marshal-receiver" | "max-control-nesting" | "max-public-structs" | "modifies-parameter" | "modifies-value-receiver" | "multiline-if-init" | "nested-structs" | "optimize-operands-order" | "package-comments" | "package-directory-mismatch" | "package-naming" | "range" | "range-val-address" | "range-val-in-closure" | "receiver-naming" | "redefines-builtin-id" | "redundant-build-tag" | "redundant-import-alias" | "redundant-test-main-exit" | "string-format" | "string-of-int" | "struct-tag" | "superfluous-else" | "time-date" | "time-equal" | "time-naming" | "unchecked-type-assertion" | "unconditional-recursion" | "unexported-naming" | "unexported-return" | "unhandled-error" | "unnecessary-format" | "unnecessary-if" | "unnecessary-stmt" | "unreachable-code" | "unsecure-url-scheme" | "unused-parameter" | "unused-receiver" | "use-any" | "use-errors-new" | "use-fmt-print" | "use-slices-concat" | "use-slices-sort" | "use-waitgroup-go" | "useless-break" | "useless-fallthrough" | "var-declaration" | "var-naming" | "waitgroup-by-value"
+#: "revive-rules": "add-constant" |
+	"argument-limit" |
+	"atomic" |
+	"banned-characters" |
+	"bare-return" |
+	"blank-imports" |
+	"bool-literal-in-expr" |
+	"call-to-gc" |
+	"cognitive-complexity" |
+	"comment-spacings" |
+	"comments-density" |
+	"confusing-naming" |
+	"confusing-results" |
+	"constant-logical-expr" |
+	"context-as-argument" |
+	"context-keys-type" |
+	"cyclomatic" |
+	"datarace" |
+	"deep-exit" |
+	"defer" |
+	"dot-imports" |
+	"duplicated-imports" |
+	"early-return" |
+	"empty-block" |
+	"empty-lines" |
+	"enforce-map-style" |
+	"enforce-repeated-arg-type-style" |
+	"enforce-slice-style" |
+	"enforce-switch-style" |
+	"epoch-naming" |
+	"error-naming" |
+	"error-return" |
+	"error-strings" |
+	"errorf" |
+	"exported" |
+	"file-header" |
+	"file-length-limit" |
+	"filename-format" |
+	"flag-parameter" |
+	"forbidden-call-in-wg-go" |
+	"function-length" |
+	"function-result-limit" |
+	"get-return" |
+	"identical-branches" |
+	"identical-ifelseif-branches" |
+	"identical-ifelseif-conditions" |
+	"identical-switch-branches" |
+	"identical-switch-conditions" |
+	"if-return" |
+	"import-alias-naming" |
+	"import-shadowing" |
+	"imports-blocklist" |
+	"increment-decrement" |
+	"indent-error-flow" |
+	"inefficient-map-lookup" |
+	"line-length-limit" |
+	"marshal-receiver" |
+	"max-control-nesting" |
+	"max-public-structs" |
+	"modifies-parameter" |
+	"modifies-value-receiver" |
+	"multiline-if-init" |
+	"nested-structs" |
+	"optimize-operands-order" |
+	"package-comments" |
+	"package-directory-mismatch" |
+	"package-naming" |
+	"range" |
+	"range-val-address" |
+	"range-val-in-closure" |
+	"receiver-naming" |
+	"redefines-builtin-id" |
+	"redundant-build-tag" |
+	"redundant-import-alias" |
+	"redundant-test-main-exit" |
+	"string-format" |
+	"string-of-int" |
+	"struct-tag" |
+	"superfluous-else" |
+	"time-date" |
+	"time-equal" |
+	"time-naming" |
+	"unchecked-type-assertion" |
+	"unconditional-recursion" |
+	"unexported-naming" |
+	"unexported-return" |
+	"unhandled-error" |
+	"unnecessary-format" |
+	"unnecessary-if" |
+	"unnecessary-stmt" |
+	"unreachable-code" |
+	"unsecure-url-scheme" |
+	"unused-parameter" |
+	"unused-receiver" |
+	"use-any" |
+	"use-errors-new" |
+	"use-fmt-print" |
+	"use-slices-concat" |
+	"use-slices-sort" |
+	"use-waitgroup-go" |
+	"useless-break" |
+	"useless-fallthrough" |
+	"var-declaration" |
+	"var-naming" |
+	"waitgroup-by-value"
 
-#: "simple-format": close({
-	path?: #."formats-path"
-})
+#: "simple-format": close({path?: #."formats-path"})
 
-#: "staticcheck-checks": "*" | "all" | "SA*" | "-SA*" | "SA1*" | "-SA1*" | "SA1000" | "-SA1000" | "SA1001" | "-SA1001" | "SA1002" | "-SA1002" | "SA1003" | "-SA1003" | "SA1004" | "-SA1004" | "SA1005" | "-SA1005" | "SA1006" | "-SA1006" | "SA1007" | "-SA1007" | "SA1008" | "-SA1008" | "SA1010" | "-SA1010" | "SA1011" | "-SA1011" | "SA1012" | "-SA1012" | "SA1013" | "-SA1013" | "SA1014" | "-SA1014" | "SA1015" | "-SA1015" | "SA1016" | "-SA1016" | "SA1017" | "-SA1017" | "SA1018" | "-SA1018" | "SA1019" | "-SA1019" | "SA1020" | "-SA1020" | "SA1021" | "-SA1021" | "SA1023" | "-SA1023" | "SA1024" | "-SA1024" | "SA1025" | "-SA1025" | "SA1026" | "-SA1026" | "SA1027" | "-SA1027" | "SA1028" | "-SA1028" | "SA1029" | "-SA1029" | "SA1030" | "-SA1030" | "SA1031" | "-SA1031" | "SA1032" | "-SA1032" | "SA2*" | "-SA2*" | "SA2000" | "-SA2000" | "SA2001" | "-SA2001" | "SA2002" | "-SA2002" | "SA2003" | "-SA2003" | "SA3*" | "-SA3*" | "SA3000" | "-SA3000" | "SA3001" | "-SA3001" | "SA4*" | "-SA4*" | "SA4000" | "-SA4000" | "SA4001" | "-SA4001" | "SA4003" | "-SA4003" | "SA4004" | "-SA4004" | "SA4005" | "-SA4005" | "SA4006" | "-SA4006" | "SA4008" | "-SA4008" | "SA4009" | "-SA4009" | "SA4010" | "-SA4010" | "SA4011" | "-SA4011" | "SA4012" | "-SA4012" | "SA4013" | "-SA4013" | "SA4014" | "-SA4014" | "SA4015" | "-SA4015" | "SA4016" | "-SA4016" | "SA4017" | "-SA4017" | "SA4018" | "-SA4018" | "SA4019" | "-SA4019" | "SA4020" | "-SA4020" | "SA4021" | "-SA4021" | "SA4022" | "-SA4022" | "SA4023" | "-SA4023" | "SA4024" | "-SA4024" | "SA4025" | "-SA4025" | "SA4026" | "-SA4026" | "SA4027" | "-SA4027" | "SA4028" | "-SA4028" | "SA4029" | "-SA4029" | "SA4030" | "-SA4030" | "SA4031" | "-SA4031" | "SA4032" | "-SA4032" | "SA5*" | "-SA5*" | "SA5000" | "-SA5000" | "SA5001" | "-SA5001" | "SA5002" | "-SA5002" | "SA5003" | "-SA5003" | "SA5004" | "-SA5004" | "SA5005" | "-SA5005" | "SA5007" | "-SA5007" | "SA5008" | "-SA5008" | "SA5009" | "-SA5009" | "SA5010" | "-SA5010" | "SA5011" | "-SA5011" | "SA5012" | "-SA5012" | "SA6*" | "-SA6*" | "SA6000" | "-SA6000" | "SA6001" | "-SA6001" | "SA6002" | "-SA6002" | "SA6003" | "-SA6003" | "SA6005" | "-SA6005" | "SA6006" | "-SA6006" | "SA9*" | "-SA9*" | "SA9001" | "-SA9001" | "SA9002" | "-SA9002" | "SA9003" | "-SA9003" | "SA9004" | "-SA9004" | "SA9005" | "-SA9005" | "SA9006" | "-SA9006" | "SA9007" | "-SA9007" | "SA9008" | "-SA9008" | "SA9009" | "-SA9009" | "ST*" | "-ST*" | "ST1*" | "-ST1*" | "ST1000" | "-ST1000" | "ST1001" | "-ST1001" | "ST1003" | "-ST1003" | "ST1005" | "-ST1005" | "ST1006" | "-ST1006" | "ST1008" | "-ST1008" | "ST1011" | "-ST1011" | "ST1012" | "-ST1012" | "ST1013" | "-ST1013" | "ST1015" | "-ST1015" | "ST1016" | "-ST1016" | "ST1017" | "-ST1017" | "ST1018" | "-ST1018" | "ST1019" | "-ST1019" | "ST1020" | "-ST1020" | "ST1021" | "-ST1021" | "ST1022" | "-ST1022" | "ST1023" | "-ST1023" | "S*" | "-S*" | "S1*" | "-S1*" | "S1000" | "-S1000" | "S1001" | "-S1001" | "S1002" | "-S1002" | "S1003" | "-S1003" | "S1004" | "-S1004" | "S1005" | "-S1005" | "S1006" | "-S1006" | "S1007" | "-S1007" | "S1008" | "-S1008" | "S1009" | "-S1009" | "S1010" | "-S1010" | "S1011" | "-S1011" | "S1012" | "-S1012" | "S1016" | "-S1016" | "S1017" | "-S1017" | "S1018" | "-S1018" | "S1019" | "-S1019" | "S1020" | "-S1020" | "S1021" | "-S1021" | "S1023" | "-S1023" | "S1024" | "-S1024" | "S1025" | "-S1025" | "S1028" | "-S1028" | "S1029" | "-S1029" | "S1030" | "-S1030" | "S1031" | "-S1031" | "S1032" | "-S1032" | "S1033" | "-S1033" | "S1034" | "-S1034" | "S1035" | "-S1035" | "S1036" | "-S1036" | "S1037" | "-S1037" | "S1038" | "-S1038" | "S1039" | "-S1039" | "S1040" | "-S1040" | "QF*" | "-QF*" | "QF1*" | "-QF1*" | "QF1001" | "-QF1001" | "QF1002" | "-QF1002" | "QF1003" | "-QF1003" | "QF1004" | "-QF1004" | "QF1005" | "-QF1005" | "QF1006" | "-QF1006" | "QF1007" | "-QF1007" | "QF1008" | "-QF1008" | "QF1009" | "-QF1009" | "QF1010" | "-QF1010" | "QF1011" | "-QF1011" | "QF1012" | "-QF1012"
+#: "staticcheck-checks": "*" |
+	"all" |
+	"SA*" |
+	"-SA*" |
+	"SA1*" |
+	"-SA1*" |
+	"SA1000" |
+	"-SA1000" |
+	"SA1001" |
+	"-SA1001" |
+	"SA1002" |
+	"-SA1002" |
+	"SA1003" |
+	"-SA1003" |
+	"SA1004" |
+	"-SA1004" |
+	"SA1005" |
+	"-SA1005" |
+	"SA1006" |
+	"-SA1006" |
+	"SA1007" |
+	"-SA1007" |
+	"SA1008" |
+	"-SA1008" |
+	"SA1010" |
+	"-SA1010" |
+	"SA1011" |
+	"-SA1011" |
+	"SA1012" |
+	"-SA1012" |
+	"SA1013" |
+	"-SA1013" |
+	"SA1014" |
+	"-SA1014" |
+	"SA1015" |
+	"-SA1015" |
+	"SA1016" |
+	"-SA1016" |
+	"SA1017" |
+	"-SA1017" |
+	"SA1018" |
+	"-SA1018" |
+	"SA1019" |
+	"-SA1019" |
+	"SA1020" |
+	"-SA1020" |
+	"SA1021" |
+	"-SA1021" |
+	"SA1023" |
+	"-SA1023" |
+	"SA1024" |
+	"-SA1024" |
+	"SA1025" |
+	"-SA1025" |
+	"SA1026" |
+	"-SA1026" |
+	"SA1027" |
+	"-SA1027" |
+	"SA1028" |
+	"-SA1028" |
+	"SA1029" |
+	"-SA1029" |
+	"SA1030" |
+	"-SA1030" |
+	"SA1031" |
+	"-SA1031" |
+	"SA1032" |
+	"-SA1032" |
+	"SA2*" |
+	"-SA2*" |
+	"SA2000" |
+	"-SA2000" |
+	"SA2001" |
+	"-SA2001" |
+	"SA2002" |
+	"-SA2002" |
+	"SA2003" |
+	"-SA2003" |
+	"SA3*" |
+	"-SA3*" |
+	"SA3000" |
+	"-SA3000" |
+	"SA3001" |
+	"-SA3001" |
+	"SA4*" |
+	"-SA4*" |
+	"SA4000" |
+	"-SA4000" |
+	"SA4001" |
+	"-SA4001" |
+	"SA4003" |
+	"-SA4003" |
+	"SA4004" |
+	"-SA4004" |
+	"SA4005" |
+	"-SA4005" |
+	"SA4006" |
+	"-SA4006" |
+	"SA4008" |
+	"-SA4008" |
+	"SA4009" |
+	"-SA4009" |
+	"SA4010" |
+	"-SA4010" |
+	"SA4011" |
+	"-SA4011" |
+	"SA4012" |
+	"-SA4012" |
+	"SA4013" |
+	"-SA4013" |
+	"SA4014" |
+	"-SA4014" |
+	"SA4015" |
+	"-SA4015" |
+	"SA4016" |
+	"-SA4016" |
+	"SA4017" |
+	"-SA4017" |
+	"SA4018" |
+	"-SA4018" |
+	"SA4019" |
+	"-SA4019" |
+	"SA4020" |
+	"-SA4020" |
+	"SA4021" |
+	"-SA4021" |
+	"SA4022" |
+	"-SA4022" |
+	"SA4023" |
+	"-SA4023" |
+	"SA4024" |
+	"-SA4024" |
+	"SA4025" |
+	"-SA4025" |
+	"SA4026" |
+	"-SA4026" |
+	"SA4027" |
+	"-SA4027" |
+	"SA4028" |
+	"-SA4028" |
+	"SA4029" |
+	"-SA4029" |
+	"SA4030" |
+	"-SA4030" |
+	"SA4031" |
+	"-SA4031" |
+	"SA4032" |
+	"-SA4032" |
+	"SA5*" |
+	"-SA5*" |
+	"SA5000" |
+	"-SA5000" |
+	"SA5001" |
+	"-SA5001" |
+	"SA5002" |
+	"-SA5002" |
+	"SA5003" |
+	"-SA5003" |
+	"SA5004" |
+	"-SA5004" |
+	"SA5005" |
+	"-SA5005" |
+	"SA5007" |
+	"-SA5007" |
+	"SA5008" |
+	"-SA5008" |
+	"SA5009" |
+	"-SA5009" |
+	"SA5010" |
+	"-SA5010" |
+	"SA5011" |
+	"-SA5011" |
+	"SA5012" |
+	"-SA5012" |
+	"SA6*" |
+	"-SA6*" |
+	"SA6000" |
+	"-SA6000" |
+	"SA6001" |
+	"-SA6001" |
+	"SA6002" |
+	"-SA6002" |
+	"SA6003" |
+	"-SA6003" |
+	"SA6005" |
+	"-SA6005" |
+	"SA6006" |
+	"-SA6006" |
+	"SA9*" |
+	"-SA9*" |
+	"SA9001" |
+	"-SA9001" |
+	"SA9002" |
+	"-SA9002" |
+	"SA9003" |
+	"-SA9003" |
+	"SA9004" |
+	"-SA9004" |
+	"SA9005" |
+	"-SA9005" |
+	"SA9006" |
+	"-SA9006" |
+	"SA9007" |
+	"-SA9007" |
+	"SA9008" |
+	"-SA9008" |
+	"SA9009" |
+	"-SA9009" |
+	"ST*" |
+	"-ST*" |
+	"ST1*" |
+	"-ST1*" |
+	"ST1000" |
+	"-ST1000" |
+	"ST1001" |
+	"-ST1001" |
+	"ST1003" |
+	"-ST1003" |
+	"ST1005" |
+	"-ST1005" |
+	"ST1006" |
+	"-ST1006" |
+	"ST1008" |
+	"-ST1008" |
+	"ST1011" |
+	"-ST1011" |
+	"ST1012" |
+	"-ST1012" |
+	"ST1013" |
+	"-ST1013" |
+	"ST1015" |
+	"-ST1015" |
+	"ST1016" |
+	"-ST1016" |
+	"ST1017" |
+	"-ST1017" |
+	"ST1018" |
+	"-ST1018" |
+	"ST1019" |
+	"-ST1019" |
+	"ST1020" |
+	"-ST1020" |
+	"ST1021" |
+	"-ST1021" |
+	"ST1022" |
+	"-ST1022" |
+	"ST1023" |
+	"-ST1023" |
+	"S*" |
+	"-S*" |
+	"S1*" |
+	"-S1*" |
+	"S1000" |
+	"-S1000" |
+	"S1001" |
+	"-S1001" |
+	"S1002" |
+	"-S1002" |
+	"S1003" |
+	"-S1003" |
+	"S1004" |
+	"-S1004" |
+	"S1005" |
+	"-S1005" |
+	"S1006" |
+	"-S1006" |
+	"S1007" |
+	"-S1007" |
+	"S1008" |
+	"-S1008" |
+	"S1009" |
+	"-S1009" |
+	"S1010" |
+	"-S1010" |
+	"S1011" |
+	"-S1011" |
+	"S1012" |
+	"-S1012" |
+	"S1016" |
+	"-S1016" |
+	"S1017" |
+	"-S1017" |
+	"S1018" |
+	"-S1018" |
+	"S1019" |
+	"-S1019" |
+	"S1020" |
+	"-S1020" |
+	"S1021" |
+	"-S1021" |
+	"S1023" |
+	"-S1023" |
+	"S1024" |
+	"-S1024" |
+	"S1025" |
+	"-S1025" |
+	"S1028" |
+	"-S1028" |
+	"S1029" |
+	"-S1029" |
+	"S1030" |
+	"-S1030" |
+	"S1031" |
+	"-S1031" |
+	"S1032" |
+	"-S1032" |
+	"S1033" |
+	"-S1033" |
+	"S1034" |
+	"-S1034" |
+	"S1035" |
+	"-S1035" |
+	"S1036" |
+	"-S1036" |
+	"S1037" |
+	"-S1037" |
+	"S1038" |
+	"-S1038" |
+	"S1039" |
+	"-S1039" |
+	"S1040" |
+	"-S1040" |
+	"QF*" |
+	"-QF*" |
+	"QF1*" |
+	"-QF1*" |
+	"QF1001" |
+	"-QF1001" |
+	"QF1002" |
+	"-QF1002" |
+	"QF1003" |
+	"-QF1003" |
+	"QF1004" |
+	"-QF1004" |
+	"QF1005" |
+	"-QF1005" |
+	"QF1006" |
+	"-QF1006" |
+	"QF1007" |
+	"-QF1007" |
+	"QF1008" |
+	"-QF1008" |
+	"QF1009" |
+	"-QF1009" |
+	"QF1010" |
+	"-QF1010" |
+	"QF1011" |
+	"-QF1011" |
+	"QF1012" |
+	"-QF1012"
 
-#: "tagliatelle-cases": "" | "camel" | "pascal" | "kebab" | "snake" | "goCamel" | "goPascal" | "goKebab" | "goSnake" | "upper" | "upperSnake" | "lower" | "header"
+#: "tagliatelle-cases": "" |
+	"camel" |
+	"pascal" |
+	"kebab" |
+	"snake" |
+	"goCamel" |
+	"goPascal" |
+	"goKebab" |
+	"goSnake" |
+	"upper" |
+	"upperSnake" |
+	"lower" |
+	"header"
 
-#: "wsl-checks": "after-block" | "after-decl" | "after-defer" | "after-expr" | "after-go" | "append" | "assign-exclusive" | "assign-expr" | "assign" | "branch" | "cuddle-group" | "decl" | "defer" | "err" | "expr" | "for" | "go" | "if" | "inc-dec" | "label" | "leading-whitespace" | "range" | "return" | "select" | "send" | "switch" | "trailing-whitespace" | "type-switch"
+#: "wsl-checks": "after-block" |
+	"after-decl" |
+	"after-defer" |
+	"after-expr" |
+	"after-go" |
+	"append" |
+	"assign-exclusive" |
+	"assign-expr" |
+	"assign" |
+	"branch" |
+	"cuddle-group" |
+	"decl" |
+	"defer" |
+	"err" |
+	"expr" |
+	"for" |
+	"go" |
+	"if" |
+	"inc-dec" |
+	"label" |
+	"leading-whitespace" |
+	"range" |
+	"return" |
+	"select" |
+	"send" |
+	"switch" |
+	"trailing-whitespace" |
+	"type-switch"
 
 #settings: _
 
@@ -372,41 +1225,38 @@ _#defs: "/definitions/settings/definitions/bodycloseSettings": close({
 
 _#defs: "/definitions/settings/definitions/canonicalheaderSettings": close({
 	"use-default-exclusions"?: bool
-	exclusions?: [...string]
+	exclusions?:               [...string]
 })
 
-_#defs: "/definitions/settings/definitions/copyloopvarSettings": close({
-	"check-alias"?: bool
-})
+_#defs: "/definitions/settings/definitions/copyloopvarSettings": close({"check-alias"?: bool})
 
 // The custom section can be used to define linter plugins to be loaded at
 // runtime. See README of golangci-lint for more information.
 // Each custom linter should have a unique name.
 _#defs: "/definitions/settings/definitions/customSettings": {
-	{[=~"^.*$"]: matchN(1, [{
-		type!: "module"
-		...
-	}, {
-		path!: _
-		...
-	}]) & close({
-		// The plugin type.
-		type?: "module" | "goplugin"
-
-		// The path to the plugin *.so. Can be absolute or local.
-		path?: string
-
-		// The description of the linter, for documentation purposes only.
-		description?: string
-
-		// Intended to point to the repo location of the linter, for documentation purposes only.
-		"original-url"?: string
-
-		// Plugins settings/configuration. Only work with plugin based on `linterdb.PluginConstructor`.
-		settings?: {
+	{
+		[=~"^.*$"]: matchN(1, [{
+			type!: "module"
 			...
-		}
-	})
+		}, {
+			path!: _
+			...
+		}]) & close({
+			// The plugin type.
+			type?: "module" | "goplugin"
+
+			// The path to the plugin *.so. Can be absolute or local.
+			path?: string
+
+			// The description of the linter, for documentation purposes only.
+			description?: string
+
+			// Intended to point to the repo location of the linter, for documentation purposes only.
+			"original-url"?: string
+
+			// Plugins settings/configuration. Only work with plugin based on `linterdb.PluginConstructor`.
+			settings?: {...}
+		})
 	}
 	...
 }
@@ -447,27 +1297,28 @@ _#defs: "/definitions/settings/definitions/decorderSettings": close({
 _#defs: "/definitions/settings/definitions/depguardSettings": close({
 	// Rules to apply.
 	rules?: close({
-		{[=~"^[^.]+$"]: close({
-			// Used to determine the package matching priority.
-			"list-mode"?: "original" | "strict" | "lax"
 
-			// List of file globs that will match this list of settings to compare against.
-			files?: [...string]
+		{
+			[=~"^[^.]+$"]: close({
+				// Used to determine the package matching priority.
+				"list-mode"?: "original" | "strict" | "lax"
 
-			// List of allowed packages.
-			allow?: [...string]
+				// List of file globs that will match this list of settings to compare against.
+				files?: [...string]
 
-			// Packages that are not allowed where the value is a suggestion.
-			deny?: [...close({
-				// Description
-				desc?: string
+				// List of allowed packages.
+				allow?: [...string]
 
-				// Package
-				pkg?: string
-			})]
-		})
-		}
-	})
+				// Packages that are not allowed where the value is a suggestion.
+				deny?: [...close({
+					// Description
+					desc?: string
+
+					// Package
+					pkg?: string
+				})]
+			})
+		}})
 })
 
 _#defs: "/definitions/settings/definitions/dogsledSettings": close({
@@ -559,6 +1410,9 @@ _#defs: "/definitions/settings/definitions/exhaustiveSettings": close({
 	// Switch statement requires default case even if exhaustive.
 	"default-case-required"?: bool
 
+	// Type switches must include a nil case to be exhaustive.
+	"nil-case-required"?: bool
+
 	// Presence of `default` case in switch statements satisfies exhaustiveness,
 	// even if all enum members are not listed.
 	"default-signifies-exhaustive"?: bool
@@ -574,6 +1428,13 @@ _#defs: "/definitions/settings/definitions/exhaustiveSettings": close({
 
 	// Consider enums only in package scopes, not in inner scopes.
 	"package-scope-only"?: bool
+
+	// Only consider enumerated constants declared using iota.
+	"only-iota-constants"?: bool
+
+	// Disregard enumerated constants that are declared using bitwise operators (& |
+	// ^ &^ << >>) in their values.
+	"disregard-constants-bitwise"?: bool
 })
 
 _#defs: "/definitions/settings/definitions/exhaustructSettings": close({
@@ -770,7 +1631,7 @@ _#defs: "/definitions/settings/definitions/goconstSettings": close({
 
 	// Minimum occurrences count to trigger.
 	"min-occurrences"?: int
-	"exclude-types"?: [..."Assignment" | "Binary" | "Case" | "Return" | "Call" | "CompositeLit"]
+	"exclude-types"?:   [..."Assignment" | "Binary" | "Case" | "Return" | "Call" | "CompositeLit"]
 
 	// Ignore when constant is not used as function argument
 	"ignore-calls"?: bool
@@ -794,7 +1655,7 @@ _#defs: "/definitions/settings/definitions/goconstSettings": close({
 	"eval-const-expressions"?: bool
 
 	// Ignore strings from test files
-	"ignore-tests"?: bool
+	"ignore-tests"?:     bool
 	"ignore-functions"?: [...string]
 
 	// Ignore string literals used as map keys
@@ -819,24 +1680,12 @@ _#defs: "/definitions/settings/definitions/gocriticSettings": close({
 
 	// Settings passed to gocritic. Properties must be valid and enabled check names.
 	settings?: close({
-		captLocal?: close({
-			paramsOnly?: bool
-		})
-		commentedOutCode?: close({
-			minLength?: number
-		})
-		elseif?: close({
-			skipBalanced?: bool
-		})
-		hugeParam?: close({
-			sizeThreshold?: number
-		})
-		ifElseChain?: close({
-			minThreshold?: number
-		})
-		nestingReduce?: close({
-			bodyWidth?: number
-		})
+		captLocal?:        close({paramsOnly?: bool})
+		commentedOutCode?: close({minLength?: number})
+		elseif?:           close({skipBalanced?: bool})
+		hugeParam?:        close({sizeThreshold?: number})
+		ifElseChain?:      close({minThreshold?: number})
+		nestingReduce?:    close({bodyWidth?: number})
 		rangeExprCopy?: close({
 			sizeThreshold?: number
 			skipTestFuncs?: bool
@@ -852,18 +1701,10 @@ _#defs: "/definitions/settings/definitions/gocriticSettings": close({
 			failOn?:  string
 			rules?:   string
 		})
-		tooManyResultsChecker?: close({
-			maxResults?: number
-		})
-		truncateCmp?: close({
-			skipArchDependent?: bool
-		})
-		underef?: close({
-			skipRecvDeref?: bool
-		})
-		unnamedResult?: close({
-			checkExported?: bool
-		})
+		tooManyResultsChecker?: close({maxResults?: number})
+		truncateCmp?:           close({skipArchDependent?: bool})
+		underef?:               close({skipRecvDeref?: bool})
+		unnamedResult?:         close({checkExported?: bool})
 	})
 	"disable-all"?: bool
 	"enable-all"?:  bool
@@ -967,13 +1808,13 @@ _#defs: "/definitions/settings/definitions/goheaderSettings": matchN(1, [{
 	values?: close({
 		// Constants to use in the template.
 		const?: close({
-			{[=~"^.+$"]: string}
-		})
+
+			{[=~"^.+$"]: string}})
 
 		// Regular expressions to use in your template.
 		regexp?: close({
-			{[=~"^.+$"]: string}
-		})
+
+			{[=~"^.+$"]: string}})
 	})
 
 	// Template to put on top of every file.
@@ -1045,25 +1886,27 @@ _#defs: "/definitions/settings/definitions/gomodguardSettings": close({
 	blocked?: close({
 		// List of blocked modules.
 		modules?: [...close({
-			{[=~"^.+$"]: close({
-				// Recommended modules that should be used instead.
-				recommendations?: [...string]
 
-				// Reason why the recommended module should be used.
-				reason?: string
-			})
-			}
-		})]
+			{
+				[=~"^.+$"]: close({
+					// Recommended modules that should be used instead.
+					recommendations?: [...string]
+
+					// Reason why the recommended module should be used.
+					reason?: string
+				})
+			}})]
 
 		// List of blocked module version constraints.
 		versions?: [...{
-			{[=~"^.*$"]: close({
-				// Version constraint.
-				version?: string
+			{
+				[=~"^.*$"]: close({
+					// Version constraint.
+					version?: string
 
-				// Reason why the version constraint exists.
-				reason!: string
-			})
+					// Reason why the version constraint exists.
+					reason!: string
+				})
 			}
 			...
 		}]
@@ -1081,10 +1924,10 @@ _#defs: "/definitions/settings/definitions/gomodguardv2Settings": close({
 		"match-type"?: "" | "exact" | "prefix" | "regex"
 	})]
 	blocked?: [...close({
-		module!:       string
-		version?:      string
-		"match-type"?: string
-		reason?:       string
+		module!:          string
+		version?:         string
+		"match-type"?:    string
+		reason?:          string
 		recommendations?: [...string]
 	})]
 })
@@ -1103,9 +1946,7 @@ _#defs: "/definitions/settings/definitions/gosecSettings": close({
 	confidence?: "low" | "medium" | "high"
 
 	// To specify the configuration of rules
-	config?: {
-		...
-	}
+	config?: {...}
 
 	// Concurrency value
 	concurrency?: int
@@ -1125,12 +1966,8 @@ _#defs: "/definitions/settings/definitions/gosmopolitanSettings": close({
 _#defs: "/definitions/settings/definitions/govetSettings": close({
 	// Settings per analyzer. Map of analyzer name to specific settings.
 	// Run `go tool vet help` to find out more.
-	settings?: {
-		[#."govet-analyzers" & string]: _
-	} & {
-		{[=~"^.*$"]: {
-			...
-		}}
+	settings?: {[#."govet-analyzers" & string]: _} & {
+		{[=~"^.*$"]: {...}}
 		...
 	}
 
@@ -1162,12 +1999,8 @@ _#defs: "/definitions/settings/definitions/ifaceSettings": close({
 	// Enable analyzers by name.
 	enable?: [...#."iface-analyzers"]
 	settings?: close({
-		unused?: close({
-			exclude?: [...string]
-		})
-		unusedmethod?: close({
-			exclude?: [...string]
-		})
+		unused?:       close({exclude?: [...string]})
+		unusedmethod?: close({exclude?: [...string]})
 	})
 })
 
@@ -1209,17 +2042,20 @@ _#defs: "/definitions/settings/definitions/iotamixingSettings": close({
 })
 
 // Use either `reject` or `allow` properties for interfaces matching.
-_#defs: "/definitions/settings/definitions/ireturnSettings": matchN(>=1, [matchN(0, [null | bool | number | string | [...] | {
-	allow?: "reject"
-	...
-}]) & {
-	allow!: _
-	...
-}, {
-	reject!: _
-	...
-}]) & close({
-	allow?: [...matchN(>=1, [string, "anon" | "error" | "empty" | "stdlib"])]
+_#defs: "/definitions/settings/definitions/ireturnSettings": matchN(>=1, [
+	matchN(0, [null | bool | number | string | [...] | {
+		allow?: "reject"
+		...
+	}]) & {
+		allow!: _
+		...
+	},
+	{
+		reject!: _
+		...
+	}
+]) & close({
+	allow?:  [...matchN(>=1, [string, "anon" | "error" | "empty" | "stdlib"])]
 	reject?: [...matchN(>=1, [string, "anon" | "error" | "empty" | "stdlib"])]
 })
 
@@ -1435,17 +2271,26 @@ _#defs: "/definitions/settings/definitions/predeclaredSettings": close({
 
 	// Include method names and field names in checks.
 	"qualified-name"?: bool
-	mode?: [..."shadow" | "declare"]
+	mode?:             [..."shadow" | "declare"]
 })
 
 _#defs: "/definitions/settings/definitions/promlinterSettings": close({
 	strict?: _
-	"disabled-linters"?: [..."Help" | "MetricUnits" | "Counter" | "HistogramSummaryReserved" | "MetricTypeInName" | "ReservedChars" | "CamelCase" | "UnitAbbreviations"]
+	"disabled-linters"?: [
+		..."Help" |
+			"MetricUnits" |
+			"Counter" |
+			"HistogramSummaryReserved" |
+			"MetricTypeInName" |
+			"ReservedChars" |
+			"CamelCase" |
+			"UnitAbbreviations"
+	]
 })
 
 _#defs: "/definitions/settings/definitions/protogetterSettings": close({
 	"skip-generated-by"?: [...string]
-	"skip-files"?: [...string]
+	"skip-files"?:        [...string]
 
 	// Skip any generated files from the checking.
 	"skip-any-generated"?: bool
@@ -1454,9 +2299,7 @@ _#defs: "/definitions/settings/definitions/protogetterSettings": close({
 	"replace-first-arg-in-append"?: bool
 })
 
-_#defs: "/definitions/settings/definitions/reassignSettings": close({
-	patterns?: [...string]
-})
+_#defs: "/definitions/settings/definitions/reassignSettings": close({patterns?: [...string]})
 
 _#defs: "/definitions/settings/definitions/recvcheckSettings": close({
 	// Disables the built-in method exclusions.
@@ -1473,23 +2316,21 @@ _#defs: "/definitions/settings/definitions/reviveSettings": close({
 	"enable-all-rules"?:     bool
 	"enable-default-rules"?: bool
 	directives?: [...close({
-		name?:     "specify-disable-reason" | "specify-disable-rule"
-		severity?: "warning" | "error"
-		exclude?: [...string]
+		name?:      "specify-disable-reason" | "specify-disable-rule"
+		severity?:  "warning" | "error"
+		exclude?:   [...string]
 		arguments?: [...]
 	})]
 	rules?: [...close({
-		name!:     #."revive-rules"
-		disabled?: bool
-		severity?: "warning" | "error"
-		exclude?: [...string]
+		name!:      #."revive-rules"
+		disabled?:  bool
+		severity?:  "warning" | "error"
+		exclude?:   [...string]
 		arguments?: [...]
 	})]
 })
 
-_#defs: "/definitions/settings/definitions/rowserrcheckSettings": close({
-	packages?: [...string]
-})
+_#defs: "/definitions/settings/definitions/rowserrcheckSettings": close({packages?: [...string]})
 
 _#defs: "/definitions/settings/definitions/sloglintCustomFunc": close({
 	// The full name of the function, including the package. If the function is a
@@ -1571,7 +2412,71 @@ _#defs: "/definitions/settings/definitions/staticcheckSettings": close({
 	// ST1013 recommends using constants from the net/http package instead of
 	// hard-coding numeric HTTP status codes. This setting specifies a list of
 	// numeric status codes that this check does not complain about.
-	"http-status-code-whitelist"?: [..."100" | "101" | "102" | "103" | "200" | "201" | "202" | "203" | "204" | "205" | "206" | "207" | "208" | "226" | "300" | "301" | "302" | "303" | "304" | "305" | "306" | "307" | "308" | "400" | "401" | "402" | "403" | "404" | "405" | "406" | "407" | "408" | "409" | "410" | "411" | "412" | "413" | "414" | "415" | "416" | "417" | "418" | "421" | "422" | "423" | "424" | "425" | "426" | "428" | "429" | "431" | "451" | "500" | "501" | "502" | "503" | "504" | "505" | "506" | "507" | "508" | "510" | "511"]
+	"http-status-code-whitelist"?: [
+		..."100" |
+			"101" |
+			"102" |
+			"103" |
+			"200" |
+			"201" |
+			"202" |
+			"203" |
+			"204" |
+			"205" |
+			"206" |
+			"207" |
+			"208" |
+			"226" |
+			"300" |
+			"301" |
+			"302" |
+			"303" |
+			"304" |
+			"305" |
+			"306" |
+			"307" |
+			"308" |
+			"400" |
+			"401" |
+			"402" |
+			"403" |
+			"404" |
+			"405" |
+			"406" |
+			"407" |
+			"408" |
+			"409" |
+			"410" |
+			"411" |
+			"412" |
+			"413" |
+			"414" |
+			"415" |
+			"416" |
+			"417" |
+			"418" |
+			"421" |
+			"422" |
+			"423" |
+			"424" |
+			"425" |
+			"426" |
+			"428" |
+			"429" |
+			"431" |
+			"451" |
+			"500" |
+			"501" |
+			"502" |
+			"503" |
+			"504" |
+			"505" |
+			"506" |
+			"507" |
+			"508" |
+			"510" |
+			"511"
+	]
 
 	// ST1003 check, among other things, for the correct capitalization of
 	// initialisms. The set of known initialisms can be configured with this
@@ -1607,14 +2512,15 @@ _#defs: "/definitions/settings/definitions/tagliatelleSettings": close({
 
 		// Defines the association between tag name and case.
 		"extended-rules"?: {
-			{[=~"^.+$"]: close({
-				case!:                #."tagliatelle-cases"
-				"extra-initialisms"?: bool
-				"initialism-overrides"?: {
-					{[=~"^.+$"]: bool}
-					...
-				}
-			})
+			{
+				[=~"^.+$"]: close({
+					case!:                #."tagliatelle-cases"
+					"extra-initialisms"?: bool
+					"initialism-overrides"?: {
+						{[=~"^.+$"]: bool}
+						...
+					}
+				})
 			}
 			...
 		}
@@ -1639,14 +2545,15 @@ _#defs: "/definitions/settings/definitions/tagliatelleSettings": close({
 
 			// Defines the association between tag name and case.
 			"extended-rules"?: {
-				{[=~"^.+$"]: close({
-					case!:                #."tagliatelle-cases"
-					"extra-initialisms"?: bool
-					"initialism-overrides"?: {
-						{[=~"^.+$"]: bool}
-						...
-					}
-				})
+				{
+					[=~"^.+$"]: close({
+						case!:                #."tagliatelle-cases"
+						"extra-initialisms"?: bool
+						"initialism-overrides"?: {
+							{[=~"^.+$"]: bool}
+							...
+						}
+					})
 				}
 				...
 			}
@@ -1662,10 +2569,62 @@ _#defs: "/definitions/settings/definitions/testifylintSettings": close({
 	"disable-all"?: bool
 
 	// Enable specific checkers.
-	enable?: [..."blank-import" | "bool-compare" | "compares" | "contains" | "empty" | "encoded-compare" | "equal-values" | "error-is-as" | "error-nil" | "expected-actual" | "float-compare" | "formatter" | "go-require" | "len" | "negative-positive" | "nil-compare" | "regexp" | "require-error" | "suite-broken-parallel" | "suite-dont-use-pkg" | "suite-extra-assert-call" | "suite-method-signature" | "suite-subtest-run" | "suite-thelper" | "useless-assert"]
+	enable?: [
+		..."blank-import" |
+			"bool-compare" |
+			"compares" |
+			"contains" |
+			"empty" |
+			"encoded-compare" |
+			"equal-values" |
+			"error-is-as" |
+			"error-nil" |
+			"expected-actual" |
+			"float-compare" |
+			"formatter" |
+			"go-require" |
+			"len" |
+			"negative-positive" |
+			"nil-compare" |
+			"regexp" |
+			"require-error" |
+			"suite-broken-parallel" |
+			"suite-dont-use-pkg" |
+			"suite-extra-assert-call" |
+			"suite-method-signature" |
+			"suite-subtest-run" |
+			"suite-thelper" |
+			"useless-assert"
+	]
 
 	// Disable specific checkers.
-	disable?: [..."blank-import" | "bool-compare" | "compares" | "contains" | "empty" | "encoded-compare" | "equal-values" | "error-is-as" | "error-nil" | "expected-actual" | "float-compare" | "formatter" | "go-require" | "len" | "negative-positive" | "nil-compare" | "regexp" | "require-error" | "suite-broken-parallel" | "suite-dont-use-pkg" | "suite-extra-assert-call" | "suite-method-signature" | "suite-subtest-run" | "suite-thelper" | "useless-assert"]
+	disable?: [
+		..."blank-import" |
+			"bool-compare" |
+			"compares" |
+			"contains" |
+			"empty" |
+			"encoded-compare" |
+			"equal-values" |
+			"error-is-as" |
+			"error-nil" |
+			"expected-actual" |
+			"float-compare" |
+			"formatter" |
+			"go-require" |
+			"len" |
+			"negative-positive" |
+			"nil-compare" |
+			"regexp" |
+			"require-error" |
+			"suite-broken-parallel" |
+			"suite-dont-use-pkg" |
+			"suite-extra-assert-call" |
+			"suite-method-signature" |
+			"suite-subtest-run" |
+			"suite-thelper" |
+			"useless-assert"
+	]
 	"bool-compare"?: close({
 		// To ignore user defined types (over builtin bool).
 		"ignore-custom-types"?: bool
@@ -1808,12 +2767,12 @@ _#defs: "/definitions/settings/definitions/unqueryvetSettings": close({
 		jet?:       bool
 	})
 	"custom-rules"?: [...close({
-		id?:      string
-		pattern?: string
+		id?:       string
+		pattern?:  string
 		patterns?: [...string]
-		when?:    string
-		message?: string
-		action?:  string
+		when?:     string
+		message?:  string
+		action?:   string
 	})]
 })
 
@@ -1991,6 +2950,6 @@ _#defs: "/definitions/settings/definitions/wslSettingsV5": close({
 	"case-max-lines"?:        int
 	"cuddle-max-statements"?: int
 	default?:                 "all" | "none" | "default" | ""
-	enable?: [...#."wsl-checks"]
-	disable?: [...#."wsl-checks"]
+	enable?:                  [...#."wsl-checks"]
+	disable?:                 [...#."wsl-checks"]
 })

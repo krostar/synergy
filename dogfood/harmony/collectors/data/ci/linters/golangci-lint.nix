@@ -939,6 +939,12 @@
                                         description = "Switch statement requires default case even if exhaustive.";
                                       };
 
+                                      nil-case-required = lib.mkOption {
+                                        type = types.nullOr types.bool;
+                                        default = null;
+                                        description = "Type switches must include a nil case to be exhaustive.";
+                                      };
+
                                       default-signifies-exhaustive = lib.mkOption {
                                         type = types.nullOr types.bool;
                                         default = null;
@@ -967,6 +973,18 @@
                                         type = types.nullOr types.bool;
                                         default = null;
                                         description = "Consider enums only in package scopes, not in inner scopes.";
+                                      };
+
+                                      only-iota-constants = lib.mkOption {
+                                        type = types.nullOr types.bool;
+                                        default = null;
+                                        description = "Only consider enumerated constants declared using iota.";
+                                      };
+
+                                      disregard-constants-bitwise = lib.mkOption {
+                                        type = types.nullOr types.bool;
+                                        default = null;
+                                        description = "Disregard enumerated constants that are declared using bitwise operators (& | // ^ &^ << >>) in their values.";
                                       };
                                     };
                                   }
@@ -2364,6 +2382,7 @@
                                     "G122"
                                     "G123"
                                     "G124"
+                                    "G125"
                                     "G201"
                                     "G202"
                                     "G203"
