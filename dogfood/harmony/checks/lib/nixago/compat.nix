@@ -9,7 +9,7 @@ keep working through the vendored make/makeAll implementations.
   ...
 }: let
   functorRequest = {
-    __functor = _: throw "__functor must be stripped from requests";
+    __functor = _: builtins.throw "__functor must be stripped from requests";
     data.a.b = 1;
     # `format` omitted: must be inferred as "json" from the extension
     output = "generated/test.json";

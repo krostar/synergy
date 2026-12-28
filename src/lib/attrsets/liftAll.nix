@@ -52,7 +52,7 @@ let
           && builtins.length (lib.lists.subtractLists (builtins.attrNames item) ["name" "value"]) == 0
       )
       (
-        lib.mapAttrsRecursiveCond
+        lib.attrsets.mapAttrsRecursiveCond
         (
           value:
             builtins.isAttrs value

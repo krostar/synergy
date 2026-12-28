@@ -60,7 +60,7 @@
   # call load for each sources
   loaded =
     if builtins.isAttrs source
-    then lib.mapAttrsRecursive (_: load) source
+    then lib.attrsets.mapAttrsRecursive (_: load) source
     else load source;
 in
   if flatten

@@ -26,7 +26,7 @@ in
       });
 
       explicit = serialize (normalize {
-        __functor = _: throw "__functor must be stripped from requests";
+        __functor = _: builtins.throw "__functor must be stripped from requests";
         data = 2;
         output = "x.json";
         format = "toml";

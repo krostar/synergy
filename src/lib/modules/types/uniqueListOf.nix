@@ -31,7 +31,7 @@ let
     # we inherit most properties but override specific ones for uniqueness
     listOf
     // {
-      description = "list of unique ${lib.optionDescriptionPhrase (class: class == "noun" || class == "composite") elemType}";
+      description = "list of unique ${lib.types.optionDescriptionPhrase (class: class == "noun" || class == "composite") elemType}";
       substSubModules = m: uniqueListOf (elemType.substSubModules m);
 
       merge = loc: defs:

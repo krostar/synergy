@@ -47,7 +47,7 @@ in {
 
   config = lib.mkIf cfg.enable {
     settings.formatter.gci = {
-      command = lib.getExe' cfg.package "gci";
+      command = lib.meta.getExe' cfg.package "gci";
       options = ["write" "--custom-order"] ++ lib.lists.flatten (builtins.map (o: ["--section" o]) cfg.order);
       inherit (cfg) includes excludes;
     };

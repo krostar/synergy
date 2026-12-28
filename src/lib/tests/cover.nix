@@ -36,7 +36,7 @@
             (lib.attrsets.hasAttrByPath attributePath checks)
         )
         (lib.attrsets.collect builtins.isList (
-          lib.mapAttrsRecursiveCond
+          lib.attrsets.mapAttrsRecursiveCond
           (value: builtins.isAttrs value && !(lib.attrsets.isDerivation value))
           (keys: _: keys)
           (builtins.removeAttrs unit ["checks"])
@@ -49,7 +49,7 @@
     lib.attrsets.collect
     (v: builtins.isString v && !(builtins.hasAttr v coverage))
     (
-      lib.mapAttrsRecursiveCond
+      lib.attrsets.mapAttrsRecursiveCond
       (value: builtins.isAttrs value && !(lib.attrsets.isDerivation value))
       (keys: _: lib.strings.concatStringsSep "." keys)
       checks

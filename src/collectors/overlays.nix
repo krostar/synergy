@@ -8,8 +8,8 @@
   overlayType = lib.mkOptionType {
     name = "nixpkgs-overlay";
     description = "nixpkgs overlay";
-    check = lib.isFunction;
-    merge = lib.mergeOneOption;
+    check = lib.trivial.isFunction;
+    merge = lib.options.mergeOneOption;
   };
 in {
   options.overlays = lib.mkOption {

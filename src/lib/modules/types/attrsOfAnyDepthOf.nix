@@ -47,12 +47,12 @@ let
       merge = loc: defs:
         recursiveMerge (
           builtins.map (def: (
-            lib.mapAttrsRecursiveCond
+            lib.attrsets.mapAttrsRecursiveCond
             (v: builtins.isAttrs v && !(lib.attrsets.isDerivation v))
             (
               k: v:
                 lib.trivial.throwIfNot (elemType.check v)
-                "The definition of option `${lib.showOption loc}' at path `${lib.showOption k}' is not of type ${elemType.description}. Definition value: ${lib.strings.escapeNixString v}"
+                "The definition of option `${lib.options.showOption loc}' at path `${lib.options.showOption k}' is not of type ${elemType.description}. Definition value: ${lib.strings.escapeNixString v}"
                 v
             )
             def.value

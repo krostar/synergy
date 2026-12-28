@@ -5,7 +5,7 @@
   ...
 }: let
   just = data.${pkgs.stdenv.hostPlatform.system}.dev.just.recipes;
-  justExe = lib.getExe pkgs.just;
+  justExe = lib.meta.getExe pkgs.just;
 in {
   enable = true;
   tasks = [
