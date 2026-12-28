@@ -12,7 +12,7 @@
 #   attrs - two-level nested attribute set to lift
 #           expected to have a structure like { parent1 = { child1 = value1; }; }
 #           deeper nesting within child values is preserved unchanged
-#           non-attribute-set values at the parent level are ignored
+#           every parent value must be an attribute set
 #
 # Example:
 #     liftChildren "-" {

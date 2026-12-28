@@ -1,20 +1,14 @@
 {lib}:
-# Runs a coverage test for the provided unit.
+# Builds a check verifying that every part of a unit has a matching check.
 #
-# This function creates a comprehensive test coverage verification system that
-# ensures all parts of a Synergy unit are adequately tested. It performs static
-# analysis of the unit structure to identify all testable components and then
-# verifies that corresponding test cases exist.
+# Each leaf of the unit (`lib.foo.bar`, `packages.baz`, ...) is expected to
+# have a check at the same path below the `checks` module of the unit
+# (`checks.lib.foo.bar`, `checks.packages.baz`, ...). The check reports:
+# - the parts of the unit without check
+# - the checks matching no part of the unit
+# and, when `strict`, fails if there is any.
 #
-# The coverage analysis process:
-# 1. Unit Structure Analysis - Recursively explores the unit to find all attributes
-# 2. Test Discovery - Examines the unit.checks attribute for existing tests
-# 3. Coverage Mapping - Maps each unit attribute to its corresponding test
-# 4. Gap Analysis - Identifies attributes that lack test coverage
-# 5. Report Generation - Creates detailed coverage reports with missing items
-# 6. Enforcement - Optionally fails the build based on coverage requirements
-#
-# Examples: see ./dogfood/synergy/checks/cover.nix
+# Example: see ./dogfood/synergy/checks/cover.nix
 {
   pkgs, # nixpkgs instance
   unit, # synergy unit to analyze - must contain testable attributes and checks

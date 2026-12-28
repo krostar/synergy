@@ -14,29 +14,29 @@
 #       _toremove = "global";
 #     }
 #
-#     removeAttributeRecursively "_toremove" attr
-#     {
+#     removeAttrKeyRecursively "_toremove" attr
+#     => {
 #       items = [
 #         { name = "item1"; }
 #         { name = "item2"; }
 #       ];
 #     }
 let
-  removeAttributeRecursively = keyToRemove: value:
+  removeAttrKeyRecursively = keyToRemove: value:
     if builtins.isAttrs value
     then
       lib.attrsets.filterAttrs
       (attributeName: _: attributeName != keyToRemove)
       (
         builtins.mapAttrs
-        (_: attributeValue: removeAttributeRecursively keyToRemove attributeValue)
+        (_: attributeValue: removeAttrKeyRecursively keyToRemove attributeValue)
         value
       )
     else if builtins.isList value
     then
       builtins.map
-      (listElement: removeAttributeRecursively keyToRemove listElement)
+      (listElement: removeAttrKeyRecursively keyToRemove listElement)
       value
     else value;
 in
-  removeAttributeRecursively
+  removeAttrKeyRecursively

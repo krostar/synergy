@@ -47,7 +47,7 @@ in {
 
       dependencies = lib.mkOption {
         type = with lib.types; (attrsOf raw);
-        description = "computed dependencies taken from `input`, keeping only units defined in `restrictDependenciesUnits`";
+        description = "results of the synergy dependencies (flake inputs that are synergy projects), keeping only the inputs and units listed in `restrictDependenciesUnits`";
         default = {
           systemless = cfg.loaded.systemless.dependencies;
           systemized = builtins.mapAttrs (_: v: v.dependencies) cfg.loaded.systemized;
@@ -67,13 +67,13 @@ in {
 
       restrictDependenciesUnits = lib.mkOption {
         type = with lib.types; (attrsOf (listOf str));
-        description = "mapping of dependency names (as defined in `inputs`) to a list of enabled units from those dependencies; this controls which units from a dependency are exposed within the module's `deps` ar ; this is useful for excluding specific units from a dependency when they are not needed or could cause conflicts (eg: data module in repo unit)";
+        description = "mapping of dependency names (as defined in the flake inputs) to the list of their units allowed to contribute to this project: only the `collectors` and `data` modules of those units are loaded; a dependency that is not listed contributes nothing; this does not restrict the `deps` module parameter";
         default = {};
       };
 
       collectors = lib.mkOption {
         type = with lib.types // synergy-lib.modules.types; attrsOfAnyDepthOf deferredModule;
-        description = "collectors that will be loaded after the initial module evalutation ; this is useful when collectors are defined inside synergy";
+        description = "collectors loaded after the initial module evaluation: the ones defined in the `collectors` modules of the units, and of the allowed units of dependencies";
         default = (builtins.mapAttrs (_: modules: (modules.collectors or {})) cfg.dependencies.systemless) // (cfg.result.systemless.collectors or {});
         apply = collectors: lib.attrsets.collect lib.trivial.isFunction collectors;
       };
@@ -92,14 +92,14 @@ in {
               };
             };
           });
-        description = "attribute sets of collectors to define which results they are collecting";
+        description = "set by collectors to declare which modules they collect, and from which result (systemless or systemized)";
         default = {};
         internal = true;
       };
 
       mkPkgsForSystem = lib.mkOption {
         type = with lib.types; nullOr (functionTo pkgs);
-        description = "allows the customization of the nixpkgs instance (pkgs argument) provided to systemized results";
+        description = "function receiving a system and returning the nixpkgs instance (pkgs argument) provided to systemized modules; by default the nixpkgs flake input is used as is";
         default = system: (synergy-lib.mustFindOneNixpkgs flake.inputs).legacyPackages.${system};
       };
 
@@ -113,14 +113,14 @@ in {
 
       export = lib.mkOption {
         type = with lib.types; attrsOf (functionTo raw);
-        description = "specifies how collectors should expose results";
+        description = "functions replacing how collectors expose their results as flake outputs, by collector name";
         default = {};
         example = lib.literalExpression ''{export = {lib = v: v.synergy;};}'';
       };
 
       systems = lib.mkOption {
         type = with lib.types; listOf str;
-        description = "systems for which systemized modules will be instanciated";
+        description = "systems for which systemized modules are instantiated";
         default = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];
       };
     };

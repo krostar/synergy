@@ -1,50 +1,30 @@
 {super}:
-# This is the main entry point for using Synergy in a Nix flake. It provides a
-# streamlined interface that handles the complete Synergy evaluation pipeline
-# and extracts the flake outputs in a format ready for direct use in flake
-# outputs functions.
+# Main entry point of Synergy: evaluates a project and returns its flake
+# outputs, ready to be returned by the `outputs` function of a flake.nix file.
 #
-# The function orchestrates several key operations:
-# 1. configuration processing - handles flake inputs and evaluation parameters
-# 2. source collection - discovers and processes Synergy source modules
-# 3. module evaluation - runs the complete Synergy evaluation pipeline
-# 4. output extraction - extracts flake outputs from the evaluation
-#
-# Integration Philosophy:
-# This function is designed to make Synergy adoption as seamless as possible
-# for existing Nix flake users. It requires minimal changes to flake.nix files
-# while providing access to Synergy's full capabilities for configuration management,
-# build orchestration, and cross-system dependencies.
-#
-# The function abstracts away all Synergy-specific concepts (collectors, modules,
-# evaluation contexts) and presents a familiar flake-oriented interface that
-# integrates naturally with existing Nix workflows.
+# It is `modules.eval` followed by the extraction of the `flake` option, which
+# collectors fill with the flake outputs.
 #
 # Parameters:
-#   inputs - Flake inputs attribute set (required)
-#         Must include 'self' and any dependencies referenced by modules
-#         Typically passed directly from the flake's outputs function
-#         Used for dependency resolution and flake context
+#   inputs - flake inputs attribute set (required)
+#         the complete argument of the flake `outputs` function, `self` included;
+#         inputs that are synergy projects are detected and used as dependencies
 #
-#   src - Path to Synergy sources directory (optional)
-#         Directory containing the Synergy module sources to evaluate
-#         If null, evaluation will proceed with empty sources
-#         Typically points to a subdirectory of the flake root
+#   src - path to the directory containing the units (optional)
+#         when null, nothing is loaded from the project itself
 #
-#   eval - Inline module configuration (optional, default: {})
-#         Additional module configuration to merge with collected sources
-#         Useful for overrides, quick configuration, or computed values
-#         Takes precedence over collected module configurations
+#   eval - nix module setting synergy options (optional, default: {})
+#         evaluated together with the collectors; see `collectors/synergy.nix`
+#         for the available options (systems, mkPkgsForSystem, export, ...)
 #
-#   collectors - List of collector modules to use (optional)
-#         Custom collectors for specialized source discovery patterns
-#         Defaults to standard Synergy collectors if not specified
-#         Advanced feature for extending source collection behavior
+#   collectors - list of nix modules used as collectors (optional)
+#         replaces the built-in collectors of `src/collectors`;
+#         collectors defined in units are loaded in addition to that list
 #
-# Examples:
+# Example:
 #     outputs = { synergy, ... } @ inputs: synergy.lib.mkFlake {
 #       inherit inputs;
-#       src = ./synergy;
+#       src = ./nix;
 #     };
 args:
 (super.modules.eval args).config.flake

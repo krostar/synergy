@@ -41,9 +41,9 @@
           The 'pkgs' attribute is only available in systemized results.
 
           Possible solutions:
-          1. Use a systemized result instead
-          2. Access the 'results' attribute instead
-          3. Make the module systemless
+          1. Read this module from a systemized collector (config.synergy.result.systemized)
+          2. In the module, replace 'pkgs' with the 'results' parameter (results.systemized.<system>)
+          3. Make the module systemless by not using 'pkgs' at all
           ------------------------------------------------------------
         '' (addErrorContext (imported args))
       # handle direct value modules (less common, but supported)

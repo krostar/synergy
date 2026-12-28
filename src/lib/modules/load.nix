@@ -7,7 +7,7 @@
 # where units contain modules, and each module is properly instantiated with
 # the necessary context and dependencies.
 {
-  sources, # result of calling sources.collect - nested attrset of unit -> module -> source
+  sources, # result of calling modules.collect - nested attrset of unit -> module -> source
   args, # base arguments to provide to all loaded modules
 }:
 # nixpkgs instance for systemized loading, or null for systemless instance
