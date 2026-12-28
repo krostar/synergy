@@ -36,7 +36,11 @@ messages instead of module-system diagnostics.
 - `engines pkgs` → `{ nix, cue }` — an engine is `opts: request: derivation`;
   custom engines receive the normalized request
 - `files.<tool>` — generators with signature `data: pkgs: request`
-  (commitlint, editorconfig, git-cliff, justfile, yamllint, ...)
+  (commitlint, editorconfig, editorconfig-checker, eza, git-cliff,
+  golangci-lint, intellij-idea.file-watchers, justfile, sops, statix,
+  yamllint). `data` is always the content to render, never the surrounding
+  options: pass `cfg.settings`, or the options without their `enable` flag
+  when they have no `settings` level (justfile, golangci-lint)
 - `appendToShellHooks pkgs shellHooks` — appends the hooks for every entry of
   `data.<system>.dev.nixago` to an existing shellHook string
 

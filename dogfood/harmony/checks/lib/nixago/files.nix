@@ -21,7 +21,6 @@ corresponding _testdata/*.golden.
 in {
   justfile =
     render "lib.nixago.files.justfile golden render" unit.lib.nixago.files.justfile {
-      enable = true;
       imports = ["justfiles/extra.just"];
       settings = {
         positional-arguments = "true";
@@ -60,15 +59,13 @@ in {
 
   editorconfig =
     render "lib.nixago.files.editorconfig golden render" unit.lib.nixago.files.editorconfig {
-      settings = {
-        root = true;
-        "*" = {
-          end_of_line = "lf";
-          indent_style = "space";
-        };
-        "*.md" = {
-          trim_trailing_whitespace = false;
-        };
+      root = true;
+      "*" = {
+        end_of_line = "lf";
+        indent_style = "space";
+      };
+      "*.md" = {
+        trim_trailing_whitespace = false;
       };
     }
     ./_testdata/editorconfig.golden;
