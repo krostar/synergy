@@ -29,12 +29,12 @@
             hook = lib.mkOption {
               type = types.nullOr (types.submodule {
                 options = {
-                  extra = mkOption {
+                  extra = lib.mkOption {
                     type = types.nullOr (types.either types.str (types.functionTo types.str));
                     description = "Shell code to run when the file is updated";
                     default = null;
                   };
-                  mode = mkOption {
+                  mode = lib.mkOption {
                     type = types.nullOr types.str;
                     description = "The output mode to use (copy or link)";
                     default = null;
