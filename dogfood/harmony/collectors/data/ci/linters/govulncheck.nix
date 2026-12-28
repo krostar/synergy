@@ -1,13 +1,13 @@
-{systems, ...}: {lib, ...}: {
-  options.data = lib.attrsets.genAttrs systems (_: {
+{systems, ...}: {
+  config,
+  lib,
+  ...
+}: {
+  options.data = lib.attrsets.genAttrs systems (system: {
     ci.linters.govulncheck = with lib.types; {
       enable = lib.mkEnableOption "govulncheck";
 
-      package = lib.mkOption {
-        type = types.package;
-        default = pkgs.govulncheck;
-        description = "The govulncheck package to use.";
-      };
+      package = lib.options.mkPackageOption (config.synergy.mkPkgsForSystem system) "govulncheck" {};
 
       failIfVulnFound = lib.mkOption {
         type = types.bool;
