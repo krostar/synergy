@@ -38,15 +38,14 @@ in ''
     then
       touch .gitignore
     fi
-    if ! grep -qF "/${output}" .gitignore
+    if ! grep -qxF "/${output}" .gitignore
     then
       if ! grep -qF "${gitignore-sentinel}" .gitignore
       then
         echo -e "\n# nixago: ${gitignore-sentinel}" >> .gitignore
       fi
-      newgitignore="$(awk '1;/${gitignore-sentinel}/{ print "/${output}"; }' .gitignore)"
-      echo -e -n "$newgitignore" > .gitignore
-      git add .gitignore
+      awk '1;/${gitignore-sentinel}/{ print "/${output}"; }' .gitignore > .gitignore.nixago
+      mv .gitignore.nixago .gitignore
       log "${ansi.bold}${ansi."11"}'/${output}' added to .gitignore${ansi.reset}"
     fi
   else
