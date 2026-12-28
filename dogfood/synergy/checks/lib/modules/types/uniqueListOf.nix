@@ -19,6 +19,13 @@ in
               type = uniqueListOf lib.types.str;
             };
           }
+          {
+            options.sets = lib.mkOption {
+              type = uniqueListOf (lib.types.attrsOf lib.types.int);
+            };
+          }
+          {sets = [{b = 2;} {a = 1;}];}
+          {sets = [{b = 2;}];}
           {hello = ["d"];}
           {hello = ["a" "b" "c"];}
           {hello = [];}
@@ -29,5 +36,6 @@ in
 
     expected = formatJSON "expected.json" {
       hello = ["a" "b" "c" "d"];
+      sets = [{b = 2;} {a = 1;}];
     };
   }
