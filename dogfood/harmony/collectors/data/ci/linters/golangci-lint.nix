@@ -1968,10 +1968,10 @@
                                       scope = lib.mkOption {
                                         type = types.nullOr (
                                           types.enum [
-                                            ""
                                             "declarations"
                                             "toplevel"
                                             "all"
+                                            "noinline"
                                           ]
                                         );
                                         default = null;
