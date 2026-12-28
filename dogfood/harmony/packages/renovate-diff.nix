@@ -15,17 +15,25 @@ pkgs.writeShellApplication {
       exit 1
     fi
 
-    # if GITHUB_COM_TOKEN is defined, do nothing
-    # otherwise try to fill it based on GITHUB_TOKEN_FILE content
-    if [[ -z "''${GITHUB_COM_TOKEN:-}" && -n "''${GITHUB_TOKEN_FILE:-}" && -f "$GITHUB_TOKEN_FILE" ]]; then
-      GITHUB_COM_TOKEN="$(tr -d '[:space:]' < "$GITHUB_TOKEN_FILE")"
-    else
-      GITHUB_COM_TOKEN=""
+    # renovate only reads the GitHub token from GITHUB_COM_TOKEN; when it is not already set, fill it from, in order:
+    # the GITHUB_TOKEN or GH_TOKEN variables, then the content of the file named by GITHUB_TOKEN_FILE or GH_TOKEN_FILE
+    # (the GH_ variants follow the GitHub CLI naming)
+    if [[ -z "''${GITHUB_COM_TOKEN:-}" ]]; then
+      for token in "''${GITHUB_TOKEN:-}" "''${GH_TOKEN:-}"; do
+        if [[ -n "$token" ]]; then
+          export GITHUB_COM_TOKEN="$token"
+          break
+        fi
+      done
     fi
-
-    # Export GITHUB_COM_TOKEN if it's not empty
-    if [[ -n "$GITHUB_COM_TOKEN" ]]; then
-      export GITHUB_COM_TOKEN
+    if [[ -z "''${GITHUB_COM_TOKEN:-}" ]]; then
+      for token_file in "''${GITHUB_TOKEN_FILE:-}" "''${GH_TOKEN_FILE:-}"; do
+        if [[ -n "$token_file" && -f "$token_file" ]]; then
+          GITHUB_COM_TOKEN="$(tr -d '[:space:]' < "$token_file")"
+          export GITHUB_COM_TOKEN
+          break
+        fi
+      done
     fi
 
     export LOG_LEVEL="debug"
