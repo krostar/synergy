@@ -56,10 +56,6 @@ _: tasks: _: {
                   "@name" = "immediateSync";
                   "@value" = false;
                 }
-                {
-                  "@name" = "runOnExternalChanges";
-                  "@value" = false;
-                }
               ];
             }
           )

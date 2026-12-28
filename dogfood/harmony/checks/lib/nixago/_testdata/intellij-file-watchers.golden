@@ -13,7 +13,6 @@
       <option name="checkSyntaxErrors" value="true"></option>
       <option name="exitCodeBehavior" value="ERROR"></option>
       <option name="immediateSync" value="false"></option>
-      <option name="runOnExternalChanges" value="false"></option>
     </TaskOptions>
   </component>
 </project>
