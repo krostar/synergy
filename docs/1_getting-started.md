@@ -5,6 +5,7 @@ This tutorial will walk you through setting up Synergy in a new project and crea
 ## Prerequisites
 
 - Nix with flakes enabled
+- a git repository: as with any flake, files must be known to git (`git add`) to be seen
 
 ## Step 1: initialize your project
 
@@ -92,10 +93,15 @@ nix flake show
 # │       ├───default: development environment
 # └───packages
 #     ├───aarch64-darwin
-#     │   ├───hello-world: package
+#     │   ├───foo-hello-world: package
 #     └───x86_64-linux
-#         ├───hello-world: package
+#         ├───foo-hello-world: package
 ```
+
+Two things to notice:
+
+- outputs are prefixed with the name of their unit: the `hello-world` package of the `foo` unit is exposed as `foo-hello-world`;
+- as this project defines a single development environment, it is exposed as `default`.
 
 ## Step 7: try your packages
 
@@ -103,10 +109,10 @@ Build and run your package:
 
 ```bash
 # Build and run the hello world script
-nix run .#hello-world
+nix run .#foo-hello-world
 
 # Build a package to see the result
-nix build .#hello-world
+nix build .#foo-hello-world
 ./result/bin/hello-world
 ```
 

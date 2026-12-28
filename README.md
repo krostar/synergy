@@ -1,7 +1,7 @@
 [![](https://img.shields.io/badge/nix-flake-blue?style=for-the-badge&logo=nixos&logoColor=white&logoSize=auto)](#)
 [![](https://img.shields.io/github/actions/workflow/status/krostar/synergy/quality.yml?branch=main&style=for-the-badge)](#)
 [![](https://img.shields.io/github/v/tag/krostar/synergy?sort=semver&style=for-the-badge)](#)
-[![](https://img.shields.io/cii/percentage/10925?style=for-the-badge)](<(https://www.bestpractices.dev/projects/10925)>)
+[![](https://img.shields.io/cii/percentage/10925?style=for-the-badge)](https://www.bestpractices.dev/projects/10925)
 [![](https://img.shields.io/github/license/krostar/synergy?style=for-the-badge)](#)
 
 # Synergy
@@ -54,11 +54,62 @@ Collectors eliminate the tedious manual work of wiring up your modules. They aut
 - All `devShells` modules across units → `devShells` flake output
 - And so on for any module type you define
 
-The beauty is in the automation: add a new file in a package folder in your project, and it's immediately available as `nix build .#unit-name.package-name` without any manual configuration.
+The beauty is in the automation: add a new file in a package folder in your project, and it's immediately available as `nix build .#unit-name-package-name` without any manual configuration.
 
 ## Example
 
-See the dogfood folder, it uses synergy to define the harmony unit, and check itself.
+This is the entire `flake.nix` of a project, and it never grows:
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    synergy.url = "github:krostar/synergy";
+  };
+
+  outputs = {synergy, ...} @ inputs:
+    synergy.lib.mkFlake {
+      inherit inputs;
+      src = ./nix;
+    };
+}
+```
+
+Everything else is a file dropped where it belongs:
+
+```
+nix/
+├── app/
+│   ├── packages/
+│   │   ├── server.nix     →  nix build .#app-server
+│   │   └── migrate.nix    →  nix run .#app-migrate
+│   ├── checks/
+│   │   └── e2e.nix        →  nix flake check
+│   └── devShells.nix      →  nix develop
+└── repo/
+    └── formatter.nix      →  nix fmt
+```
+
+Each file is a plain function asking for what it needs, whether it is nixpkgs or the package next door:
+
+```nix
+# nix/app/checks/e2e.nix
+{
+  pkgs,
+  unit,
+  ...
+}:
+pkgs.runCommand "e2e" {
+  nativeBuildInputs = [unit.packages.server unit.packages.migrate];
+} ''
+  migrate --check && server --self-test
+  touch $out
+''
+```
+
+No `forAllSystems`, no imports, no `pkgs` or overlays passed from file to file. Need a worker? Add `nix/app/packages/worker.nix`, and `nix build .#app-worker` works on every system.
+
+For a complete, real project, see the [`dogfood`](./dogfood) directory: Synergy uses itself to test its own library (`synergy` unit), to provide Harmony (`harmony` and `krostar` units), and to configure this repository (`repo` unit).
 
 ## Module Communication
 
@@ -128,18 +179,33 @@ pkgs.mkShell {
 - **[Loading Sources](./docs/2_loading-sources.md)**
 - **[Module Parameters](./docs/3_module-parameters.md)**
 - **[Collectors and Outputs](./docs/4_collectors-and-flake-outputs.md)**
+- **[Configuration](./docs/5_configuration.md)**
+- **[Harmony](./docs/6_harmony.md)**
 
 ## Harmony
 
 **Ready-to-use development tools and configurations.**
 
-Harmony is a Synergy-based project that provides opinionated development tools, linters, formatters, and configurations. You can use synergy without harmony.
+Harmony is a set of Synergy units, shipped in this repository, that provides opinionated development tools: dev shells, linters, formatters, a generated `justfile`, and collectors for NixOS, nix-darwin and home-manager configurations. You can use Synergy without Harmony; it is only loaded when you ask for it, see [Harmony](./docs/6_harmony.md).
+
+## Working on Synergy
+
+With Nix installed, the development environment is provided by the flake:
+
+```bash
+nix develop               # or let direnv load it through .envrc
+just                      # list the available recipes
+just fmt                  # format the repository
+just ci                   # run every linter and test, as the CI does
+```
+
+Tests are flake checks living in `dogfood/synergy/checks` (one file per library function) and `dogfood/harmony/checks`.
 
 ## Story behind the project
 
 When I discovered Nix, I quickly realized that GitHub would be my best ally for learning from others' contributions. What I found while browsing projects was a striking lack of standardization. At first, this didn't seem like a big deal—until I discovered flakes: a single entry point that explicitly defines dependencies and exposes standardized outputs. The promise was clear, yet every flake project still looked completely different.
 
-As a beginner, it wasn't always smooth reading trying to make sense of various `flake.nix` files. When I started writing my own Nix code, I quickly discovered the truth: keeping flakes simple while maintaining project discoverability is genuinely hard. Questions started piling up: How do you test things properly? How do you propagate nixpkgs overlays cleanly? What is the best way to provide the nixpkgs instanciation everywhere ?
+As a beginner, it wasn't always smooth reading trying to make sense of various `flake.nix` files. When I started writing my own Nix code, I quickly discovered the truth: keeping flakes simple while maintaining project discoverability is genuinely hard. Questions started piling up: How do you test things properly? How do you propagate nixpkgs overlays cleanly? What is the best way to provide the nixpkgs instance everywhere?
 
 The more Nix code I wrote, the more I found myself wondering: "Would the nix community understand this and think it is nix-idiomatic ? What would onboarding look like if I work with someone else on this project?"
 

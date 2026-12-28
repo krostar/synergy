@@ -48,7 +48,7 @@ messages instead of module-system diagnostics.
 
 1. A data module (e.g. `harmony/data/dev.nix`) renders generators into requests under `data.<system>.dev.nixago.<name>` (schema: `harmony/collectors/data/dev/nixago.nix`).
 2. `devShells/base.nix` exports `PRJ_ROOT`, then `appendToShellHooks` turns the collected requests into the dev shell hook. Hooks `cd "$PRJ_ROOT"` before generating, so files always land at the repository root.
-3. The `nixago` collector (`harmony/collectors/nixago.nix`) also exposes the raw requests as the `nixago` flake output.
+3. The `nixago` collector (`harmony/collectors/nixago.nix`) type-checks the `nixago` modules of all units; it does not create any flake output.
 
 ## Hook runtime environment variables
 

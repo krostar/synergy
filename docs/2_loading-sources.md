@@ -25,7 +25,7 @@ src/                        →   {
 
 ## Overall rules
 
-Flake-related rules applies, especially those related to git (ie: don't forget to git add your files).
+Flake-related rules apply, especially those related to git (i.e. don't forget to `git add` your files).
 
 ### Rule 1: units must be directories
 
@@ -108,7 +108,17 @@ frontend/                     frontend = {
 │   └── mobile.nix     ❌ Ignored (default.nix takes precedence)
 ```
 
-See `synergy-lib.autoimport` to manually import file in default.nix.
+From a `default.nix` file, the rest of the directory can still be loaded with the same rules using `synergy-lib.autoimport`:
+
+```nix
+# frontend/packages/default.nix
+{synergy-lib, ...} @ args: {
+  web = synergy-lib.autoimport {
+    inherit args;
+    source = ./web;
+  };
+}
+```
 
 ### File vs directory precedence
 

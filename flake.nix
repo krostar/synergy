@@ -1,4 +1,6 @@
 {
+  description = "Synergy: a modular Nix flake framework organizing projects into units, modules and collectors";
+
   nixConfig = {
     extra-substituters = ["https://krostar.cachix.org"];
     extra-trusted-public-keys = ["krostar.cachix.org-1:IiHyA+RhYtespJQzidfoVh6y08S6f3sOzKD8M6vMNjw="];
