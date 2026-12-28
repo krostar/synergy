@@ -11,9 +11,9 @@ units.harmony.lib.just.mkRecipe "testers" "test-go" {
   in {
     inherit (cfg) enable;
     groups = ["go"];
-    parameters = ["+PACKAGES=${lib.strings.concatStringsSep " " (builtins.map (v: ''"${lib.strings.escapeShellArg v}"'') cfg.patterns)}"];
+    parameters = [''+PACKAGES="${lib.strings.concatStringsSep " " cfg.patterns}"''];
     recipe = lib.strings.concatStringsSep " " (
-      (lib.attrsets.mapAttrsToList (k: v: ''${k}="${lib.strings.escapeShellArg v}"'') cfg.environment)
+      (lib.attrsets.mapAttrsToList (k: v: "${k}=${lib.strings.escapeShellArg v}") cfg.environment)
       ++ [(lib.meta.getExe (cfg.package args))]
       ++ ["test" "-timeout=${cfg.timeout}"]
       ++ (lib.lists.optional cfg.verbose "-v")
