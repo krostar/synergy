@@ -62,7 +62,12 @@
           };
         });
 
-        apply = unit.lib.attrsets.removeNullOrEmptyAttrs;
+        # unset options are dropped from the requests, but `data` is the user's content: it is kept as is
+        apply = builtins.mapAttrs (
+          _: request:
+            unit.lib.attrsets.removeNullOrEmptyAttrs (builtins.removeAttrs request ["data"])
+            // lib.attrsets.optionalAttrs (request.data != null) {inherit (request) data;}
+        );
         default = {};
       };
   });
