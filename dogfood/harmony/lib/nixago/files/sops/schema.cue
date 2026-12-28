@@ -1,27 +1,31 @@
-creation_rules?: [..._#creationRule]
+creation_rules?:    [..._#creationRule]
 destination_rules?: [..._#destinationRule]
 stores?: {
-	dotenv?: {}
-	ini?: {}
-	json_binary?: {indent: int}
-	json?: {indent: int}
-	yaml?: {indent: int}
+	dotenv?:      {}
+	ini?:         {}
+	json_binary?: {indent?: int}
+	json?:        {indent?: int}
+	yaml?:        {indent?: int}
 }
 
+// either a comma-separated string or a list of strings
+_#keys: string | [...string]
+
 _#creationRule: {
-	age?:                     string
-	aws_profile?:             string
-	azure_keyvault?:          string
-	encrypted_comment_regex?: string
-	encrypted_regex?:         string
-	encrypted_suffix?:        string
-	gcp_kms?:                 string
-	hc_vault_transit_uri?:    string
-	key_groups?: [..._#keyGroup]
-	KMS?:                       string
+	age?:                       _#keys
+	aws_profile?:               string
+	azure_keyvault?:            _#keys
+	encrypted_comment_regex?:   string
+	encrypted_regex?:           string
+	encrypted_suffix?:          string
+	gcp_kms?:                   _#keys
+	hc_vault_transit_uri?:      _#keys
+	hckms?:                     [...string]
+	key_groups?:                [..._#keyGroup]
+	kms?:                       _#keys
 	mac_only_encrypted?:        bool
 	path_regex?:                string
-	PGP?:                       string
+	pgp?:                       _#keys
 	shamir_threshold?:          int
 	unencrypted_comment_regex?: string
 	unencrypted_regex?:         string
@@ -43,28 +47,33 @@ _#destinationRule: {
 }
 
 _#keyGroup: {
-	age?: [...string]
+	age?:            [...string]
 	azure_keyvault?: [..._#azureKVKey]
-	gcp_kms?: [..._#gcpKmsKey]
-	hc_vault?: [...string]
-	KMS?: [..._#kmsKey]
-	Merge?: [..._#keyGroup]
-	PGP?: [...string]
+	gcp_kms?:        [..._#gcpKmsKey]
+	hc_vault?:       [...string]
+	hckms?:          [..._#hckmsKey]
+	kms?:            [..._#kmsKey]
+	merge?:          [..._#keyGroup]
+	pgp?:            [...string]
 }
 
 _#kmsKey: {
-	aws_profile: string
-	arn:         string
-	context: {[string]: null | string}
-	role?: string
+	arn:          string
+	aws_profile?: string
+	context?:     {[string]: null | string}
+	role?:        string
 }
 
 _#gcpKmsKey: {
 	resource_id: string
 }
 
+_#hckmsKey: {
+	key_id: string
+}
+
 _#azureKVKey: {
 	key:      string
 	vaultUrl: string
-	version:  string
+	version?: string
 }
