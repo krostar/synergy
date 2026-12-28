@@ -1,4 +1,11 @@
-{pkgs, ...}: {
+{
+  data,
+  lib,
+  pkgs,
+  ...
+}: let
+  git-cliff = data.${pkgs.stdenv.hostPlatform.system}.dev.git-cliff;
+in {
   enable = true;
   package = pkgs.treefmt;
   projectRootFile = "flake.nix";
@@ -29,6 +36,7 @@
     shfmt.enable = true;
     yamlfmt.enable = true;
   };
+  settings.global.excludes = lib.lists.optional (git-cliff.enable && (git-cliff.settings.changelog.output or null) != null) git-cliff.settings.changelog.output;
   settings.formatter = {
     gci.priority = 1;
     goimports.priority = 3;
