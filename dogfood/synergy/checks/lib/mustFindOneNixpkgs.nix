@@ -10,7 +10,7 @@ in
   testEqualContents {
     assertion = "lib.mustFindOneNixpkgs";
     actual = formatJSON "actual.json" [
-      (mustFindOneNixpkgs {})
+      (builtins.tryEval (mustFindOneNixpkgs {})).success
       (mustFindOneNixpkgs {nixpkgs = 42;})
       (mustFindOneNixpkgs {
         nixpkgs = 42;
@@ -22,16 +22,21 @@ in
       })
       (mustFindOneNixpkgs {
         nixpkgs = 42;
-        nixpkgs-foo = 42;
-        nixpkgs-bar = 43;
+        nixpkgs-foo = 43;
+        nixpkgs-bar = 44;
       })
+      (builtins.tryEval (mustFindOneNixpkgs {
+        nixpkgs-foo = 43;
+        nixpkgs-bar = 44;
+      })).success
     ];
 
     expected = formatJSON "expected.json" [
-      null
+      false
       42
       42
       42
-      null
+      42
+      false
     ];
   }
