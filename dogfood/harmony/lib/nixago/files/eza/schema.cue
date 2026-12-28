@@ -1,3 +1,5 @@
+colourful?: bool
+
 filekinds?: {
 	normal?:       _#Style
 	directory?:    _#Style
@@ -12,19 +14,19 @@ filekinds?: {
 }
 
 perms?: {
-	user_read?:            _#Style
-	user_write?:           _#Style
-	user_executable_file?: _#Style
-	user_execute_other?:   _#Style
-	group_read?:           _#Style
-	group_write?:          _#Style
-	group_execute?:        _#Style
-	other_read?:           _#Style
-	other_write?:          _#Style
-	other_execute?:        _#Style
-	special_user_file?:    _#Style
-	special_other?:        _#Style
-	attribute?:            _#Style
+	user_read?:          _#Style
+	user_write?:         _#Style
+	user_execute_file?:  _#Style
+	user_execute_other?: _#Style
+	group_read?:         _#Style
+	group_write?:        _#Style
+	group_execute?:      _#Style
+	other_read?:         _#Style
+	other_write?:        _#Style
+	other_execute?:      _#Style
+	special_user_file?:  _#Style
+	special_other?:      _#Style
+	attribute?:          _#Style
 }
 
 size?: {
@@ -61,6 +63,7 @@ git?: {
 	modified?:   _#Style
 	deleted?:    _#Style
 	renamed?:    _#Style
+	typechange?: _#Style
 	ignored?:    _#Style
 	conflicted?: _#Style
 }
@@ -87,6 +90,7 @@ file_type?: {
 	image?:      _#Style
 	video?:      _#Style
 	music?:      _#Style
+	lossless?:   _#Style
 	crypto?:     _#Style
 	document?:   _#Style
 	compressed?: _#Style
@@ -103,6 +107,7 @@ blocks?:              _#Style
 header?:              _#Style
 octal?:               _#Style
 flags?:               _#Style
+symlink_path?:        _#Style
 control_char?:        _#Style
 broken_symlink?:      _#Style
 broken_path_overlay?: _#Style
