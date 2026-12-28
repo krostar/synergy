@@ -487,9 +487,9 @@ import (
 		}, _)]) & (null | bool | number | string | [...] | {
 			// Quote Type
 			//
-			// quote-type defines allowed quotes: single, double or any
-			// (default).
-			"quote-type"?: "single" | "double" | "any"
+			// quote-type defines allowed quotes: single, double, consistent
+			// or any (default).
+			"quote-type"?: "single" | "double" | "consistent" | "any"
 
 			// Required
 			//
@@ -571,4 +571,6 @@ import (
 	...
 }
 
-#toggle: matchN(1, ["enable" | "disable", bool])
+// yamllint only accepts "enable", "disable", false or a mapping for a
+// rule: true is rejected.
+#toggle: "enable" | "disable" | false

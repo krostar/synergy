@@ -30,7 +30,7 @@
         ignore-shebangs = true;
         min-spaces-from-content = 1;
       };
-      comments-indentation = {};
+      comments-indentation = "enable";
       document-end = {
         present = false;
       };
@@ -60,11 +60,11 @@
         indent-sequences = true;
         check-multi-line-strings = false;
       };
-      key-duplicates = {};
+      key-duplicates = "enable";
       key-ordering = "disable";
       line-length = "disable";
-      new-line-at-end-of-file = {};
-      new-lines = {};
+      new-line-at-end-of-file = "enable";
+      new-lines = "enable";
       octal-values = {
         forbid-implicit-octal = true;
         forbid-explicit-octal = false;
@@ -76,7 +76,7 @@
         extra-allowed = [];
         allow-quoted-quotes = true;
       };
-      trailing-spaces = {};
+      trailing-spaces = "enable";
       truthy = {
         allowed-values = ["true" "false"];
         check-keys = false;
