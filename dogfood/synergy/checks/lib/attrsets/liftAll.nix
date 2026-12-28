@@ -16,6 +16,13 @@ in
         a.z = 3;
       })
       (liftAll "-" {a.z = pkgs.hello;})
+      (liftAll "-" {
+        a = {
+          name.x = 1;
+          value.y = 2;
+        };
+        b = {};
+      })
     ];
 
     expected = formatJSON "expected.json" [
@@ -25,5 +32,9 @@ in
         a-z = 3;
       }
       {a-z = pkgs.hello;}
+      {
+        a-name-x = 1;
+        a-value-y = 2;
+      }
     ];
   }

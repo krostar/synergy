@@ -40,32 +40,20 @@
 #          "cache.redis.url" = "redis://localhost";
 #        }
 let
-  liftAll = separator: attrs:
-    lib.lists.foldl
-    (accumulator: nameValuePair: accumulator // {"${nameValuePair.name}" = nameValuePair.value;})
-    {}
-    (
-      lib.attrsets.collect
-      (
-        item:
-          builtins.isAttrs item
-          && builtins.length (lib.lists.subtractLists (builtins.attrNames item) ["name" "value"]) == 0
-      )
-      (
-        lib.attrsets.mapAttrsRecursiveCond
-        (
-          value:
-            builtins.isAttrs value
-            && !(lib.attrsets.isDerivation value)
+  liftAll = separator: attrs: let
+    # list of name/value pairs for every leaf found below the given path
+    walk = path: set:
+      lib.lists.concatLists (
+        lib.attrsets.mapAttrsToList (
+          name: value:
+            if builtins.isAttrs value && !(lib.attrsets.isDerivation value)
+            then walk (path ++ [name]) value
+            else [(lib.attrsets.nameValuePair (lib.strings.concatStringsSep separator (path ++ [name])) value)]
         )
-        (
-          keys: value:
-            lib.attrsets.nameValuePair
-            (lib.strings.concatStringsSep separator keys)
-            value
-        )
-        attrs
-      )
-    );
+        set
+      );
+  in
+    # when two paths produce the same name, the last one wins
+    lib.lists.foldl (accumulator: pair: accumulator // {"${pair.name}" = pair.value;}) {} (walk [] attrs);
 in
   liftAll
