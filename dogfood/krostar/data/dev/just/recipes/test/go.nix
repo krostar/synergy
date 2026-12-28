@@ -4,7 +4,7 @@
   pkgs,
   units,
   ...
-} @ args:
+}:
 units.harmony.lib.just.mkRecipe "testers" "test-go" {
   go-test = let
     cfg = data.${pkgs.stdenv.hostPlatform.system}.ci.testers.go;
@@ -14,7 +14,7 @@ units.harmony.lib.just.mkRecipe "testers" "test-go" {
     parameters = [''+PACKAGES="${lib.strings.concatStringsSep " " cfg.patterns}"''];
     recipe = lib.strings.concatStringsSep " " (
       (lib.attrsets.mapAttrsToList (k: v: "${k}=${lib.strings.escapeShellArg v}") cfg.environment)
-      ++ [(lib.meta.getExe (cfg.package args))]
+      ++ [(lib.meta.getExe cfg.package)]
       ++ ["test" "-timeout=${cfg.timeout}"]
       ++ (lib.lists.optional cfg.verbose "-v")
       ++ (lib.lists.optional cfg.race "-race")

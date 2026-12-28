@@ -1,12 +1,13 @@
-{systems, ...}: {lib, ...}: {
-  options.data = lib.attrsets.genAttrs systems (_: {
+{systems, ...}: {
+  config,
+  lib,
+  ...
+}: {
+  options.data = lib.attrsets.genAttrs systems (system: {
     ci.testers.go = with lib.types; {
       enable = lib.mkEnableOption "go test";
 
-      package = lib.mkOption {
-        type = types.functionTo types.package;
-        default = {pkgs, ...}: pkgs.go;
-      };
+      package = lib.options.mkPackageOption config.synergy.pkgs.${system} "go" {};
 
       patterns = lib.mkOption {
         type = types.listOf types.str;

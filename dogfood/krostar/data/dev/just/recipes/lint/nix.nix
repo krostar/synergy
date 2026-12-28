@@ -4,7 +4,7 @@
   pkgs,
   units,
   ...
-} @ args:
+}:
 units.harmony.lib.just.mkRecipe "linters" "lint-nix" {
   alejandra-check = let
     cfg = data.${pkgs.stdenv.hostPlatform.system}.ci.linters.alejandra;
@@ -67,7 +67,7 @@ units.harmony.lib.just.mkRecipe "linters" "lint-nix" {
     enable = true;
     groups = ["nix"];
     recipe = lib.strings.concatStringsSep " " (
-      [(lib.meta.getExe' (cfg.package args) "flake-checker")]
+      [(lib.meta.getExe' cfg.package "flake-checker")]
       ++ (lib.lists.optional (cfg.flakeLockPath != null) cfg.flakeLockPath)
       ++ (lib.lists.optional cfg.noTelemetry "--no-telemetry")
       ++ (lib.lists.optional cfg.checkOutdated "--check-outdated")

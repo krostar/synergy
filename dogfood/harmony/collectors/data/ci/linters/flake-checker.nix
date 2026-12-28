@@ -1,13 +1,13 @@
-{systems, ...}: {lib, ...}: {
-  options.data = lib.attrsets.genAttrs systems (_: {
+{systems, ...}: {
+  config,
+  lib,
+  ...
+}: {
+  options.data = lib.attrsets.genAttrs systems (system: {
     ci.linters.flake-checker = with lib.types; {
       enable = lib.mkEnableOption "flake-checker";
 
-      package = lib.mkOption {
-        type = types.functionTo types.package;
-        default = {pkgs, ...}: pkgs.flake-checker;
-        description = "The flake-checker package to use.";
-      };
+      package = lib.options.mkPackageOption config.synergy.pkgs.${system} "flake-checker" {};
 
       flakeLockPath = lib.mkOption {
         type = types.nullOr types.str;
