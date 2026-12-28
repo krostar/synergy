@@ -31,11 +31,7 @@ units.harmony.lib.just.mkRecipe "linters" "lint-nix" {
     groups = ["nix"];
     parameters = ["*FILES"];
     recipe = ''
-      ${lib.meta.getExe pkgs.statix} check --config ${configFile} ${
-        if builtins.length (cfg.settings.ignore or []) > 0
-        then "--ignore ${builtins.concatStringsSep " " (builtins.map lib.strings.escapeShellArg cfg.settings.ignore)}"
-        else ""
-      } {{ FILES }}
+      ${lib.meta.getExe pkgs.statix} check --config ${configFile} {{ FILES }}
     '';
   };
 
