@@ -2,82 +2,193 @@
   systems,
   unit,
   ...
-}: {lib, ...}: {
+}: {lib, ...}: let
+  textProcessor = lib.types.submodule {
+    options = {
+      pattern = lib.mkOption {
+        type = lib.types.str;
+        description = "Regex for matching a text to replace.";
+      };
+      replace = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Replacement text.";
+      };
+      replace_command = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Command that will be run for replacing the matched text; the text is passed on stdin and replaced by the command output. Ignored when `replace` is set.";
+      };
+    };
+  };
+
+  linkParser = lib.types.submodule {
+    options = {
+      pattern = lib.mkOption {
+        type = lib.types.str;
+        description = "Regex for finding links in the commit message.";
+      };
+      href = lib.mkOption {
+        type = lib.types.str;
+        description = "The string used to generate the link URL.";
+      };
+      text = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "The string used to generate the link text.";
+      };
+    };
+  };
+
+  commitParser = lib.types.submodule {
+    options = {
+      sha = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "SHA1 of the commit to match.";
+      };
+      message = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Regex for matching the commit message.";
+      };
+      body = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Regex for matching the commit body.";
+      };
+      footer = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Regex for matching the commit footer.";
+      };
+      group = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Group of the commit.";
+      };
+      default_scope = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Default scope of the commit, used when the commit has no scope.";
+      };
+      scope = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Commit scope for overriding the default scope.";
+      };
+      skip = lib.mkOption {
+        type = lib.types.nullOr lib.types.bool;
+        default = null;
+        description = "Whether to skip the matched commits.";
+      };
+      continue = lib.mkOption {
+        type = lib.types.nullOr lib.types.bool;
+        default = null;
+        description = "Whether to keep parsing with the following parsers after this one matches, letting a commit be processed by multiple parsers in order.";
+      };
+      field = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Field name of the commit to match the regex against (e.g. `author.name`).";
+      };
+      pattern = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Regex for matching the value of `field`.";
+      };
+    };
+  };
+
+  remote = lib.types.submodule {
+    options = {
+      owner = lib.mkOption {
+        type = lib.types.str;
+        description = "Owner (username) of the remote.";
+      };
+      repo = lib.mkOption {
+        type = lib.types.str;
+        description = "Repository name.";
+      };
+      token = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Access token for the remote.";
+      };
+      api_url = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Remote API URL.";
+      };
+      http_timeout = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "HTTP request timeout for remote metadata fetches, as a duration (e.g. `60s`). Defaults to 30 seconds.";
+      };
+      native_tls = lib.mkOption {
+        type = lib.types.nullOr lib.types.bool;
+        default = null;
+        description = "Whether to load the TLS certificates from the platform's native certificate store.";
+      };
+    };
+  };
+in {
   options.data = lib.attrsets.genAttrs systems (_: {
-    dev.git-cliff = with lib.types; {
+    dev.git-cliff = {
       enable = lib.mkEnableOption "git-cliff";
       settings = lib.mkOption {
-        type = types.submodule {
+        description = "Content of the git-cliff configuration file (cliff.toml).";
+        type = lib.types.submodule {
           options = {
             changelog = lib.mkOption {
               default = null;
-              description = "Changelog generation configuration.";
+              description = "Configuration values about changelog generation.";
               type = lib.types.nullOr (lib.types.submodule {
                 options = {
                   header = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
-                    description = "The changelog header template.";
+                    description = "Header template rendered and added to the beginning of the changelog.";
+                  };
+                  header_marker = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                    description = "Marker written after a dynamic changelog header, used by `--prepend` to remove the previously rendered header. Set to an empty string to disable.";
                   };
                   body = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
-                    description = "The changelog body template.";
+                    description = "Body template rendered for each release in the changelog.";
                   };
                   footer = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
-                    description = "The changelog footer template.";
+                    description = "Footer template rendered and added to the end of the changelog.";
                   };
                   trim = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
                     default = null;
-                    description = "Trim whitespace from the changelog.";
-                  };
-                  output = lib.mkOption {
-                    type = lib.types.nullOr lib.types.str;
-                    default = null;
-                    description = "Path to the changelog output file.";
+                    description = "Remove leading and trailing whitespaces from the templates.";
                   };
                   render_always = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
                     default = null;
-                    description = "Render the changelog body even if there are no releases.";
+                    description = "Render the body template even when there are no releases to process.";
+                  };
+                  format = lib.mkOption {
+                    type = lib.types.nullOr lib.types.bool;
+                    default = null;
+                    description = "Format the rendered changelog as Markdown. Only takes effect when the output is Markdown (stdout or a `.md` file).";
                   };
                   postprocessors = lib.mkOption {
-                    type = lib.types.nullOr (lib.types.listOf (lib.types.submodule {
-                      options = {
-                        pattern = lib.mkOption {
-                          type = lib.types.str;
-                          description = "The regex pattern to search for.";
-                        };
-                        replace = lib.mkOption {
-                          type = lib.types.str;
-                          description = "The replacement string.";
-                        };
-                      };
-                    }));
+                    type = lib.types.nullOr (lib.types.listOf textProcessor);
                     default = null;
+                    description = "An array of regex based postprocessors to modify the changelog before outputting.";
                   };
-                  link_parsers = lib.mkOption {
-                    type = lib.types.nullOr (lib.types.listOf (lib.types.submodule {
-                      options = {
-                        pattern = lib.mkOption {
-                          type = lib.types.str;
-                          description = "The regex pattern to find references.";
-                        };
-                        href = lib.mkOption {
-                          type = lib.types.str;
-                          description = "The destination URL.";
-                        };
-                        text = lib.mkOption {
-                          type = lib.types.nullOr lib.types.str;
-                          default = null;
-                          description = "The text to display for the link.";
-                        };
-                      };
-                    }));
+                  output = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
                     default = null;
+                    description = "Output file path.";
                   };
                 };
               });
@@ -85,134 +196,128 @@
 
             git = lib.mkOption {
               default = null;
-              description = "Git-related configuration.";
+              description = "Configuration values about git.";
               type = lib.types.nullOr (lib.types.submodule {
                 options = {
+                  processing_order = lib.mkOption {
+                    type = lib.types.nullOr (lib.types.listOf (lib.types.enum ["commit_preprocessors" "split_commits" "conventional_commits" "commit_parsers" "link_parsers"]));
+                    default = null;
+                    description = "Custom processing order for the commit transformation steps. If unset, the legacy processing behavior is preserved.";
+                  };
                   conventional_commits = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
                     default = null;
-                    description = "Enable parsing of conventional commits.";
+                    description = "Parse commits according to the conventional commits specification.";
                   };
                   require_conventional = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
                     default = null;
-                    description = "Exit with a non-zero exit code if a commit is not conventional.";
+                    description = "Require all commits to be conventional. Takes precedence over `filter_unconventional`.";
                   };
                   filter_unconventional = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
                     default = null;
-                    description = "Filter out unconventional commits.";
+                    description = "Exclude commits that do not match the conventional commits specification from the changelog.";
                   };
                   split_commits = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
                     default = null;
-                    description = "Split commit messages into separate lines.";
+                    description = "Split commits on newlines, treating each line as an individual commit.";
                   };
                   commit_preprocessors = lib.mkOption {
-                    type = lib.types.nullOr (lib.types.listOf (lib.types.submodule {
-                      options = {
-                        pattern = lib.mkOption {
-                          type = lib.types.str;
-                          description = "The regex pattern to search for in the commit message.";
-                        };
-                        replace = lib.mkOption {
-                          type = lib.types.str;
-                          description = "The replacement string.";
-                        };
-                      };
-                    }));
+                    type = lib.types.nullOr (lib.types.listOf textProcessor);
                     default = null;
+                    description = "An array of regex based parsers to modify commit messages prior to further processing.";
                   };
                   commit_parsers = lib.mkOption {
-                    type = lib.types.nullOr (lib.types.listOf (lib.types.submodule {
-                      options = {
-                        message = lib.mkOption {
-                          type = lib.types.nullOr lib.types.str;
-                          default = null;
-                          description = "Regex for the commit subject.";
-                        };
-                        body = lib.mkOption {
-                          type = lib.types.nullOr lib.types.str;
-                          default = null;
-                          description = "Regex for the commit body.";
-                        };
-                        group = lib.mkOption {
-                          type = lib.types.str;
-                          description = "The group to assign the commit to.";
-                        };
-                        scope = lib.mkOption {
-                          type = lib.types.nullOr lib.types.str;
-                          default = null;
-                          description = "The scope of the commit.";
-                        };
-                        skip = lib.mkOption {
-                          type = lib.types.nullOr lib.types.bool;
-                          default = null;
-                          description = "If true, skips the commit entirely.";
-                        };
-                        breaking = lib.mkOption {
-                          type = lib.types.nullOr lib.types.bool;
-                          default = null;
-                          description = "If true, marks the commit as a breaking change.";
-                        };
-                      };
-                    }));
+                    type = lib.types.nullOr (lib.types.listOf commitParser);
                     default = null;
+                    description = "An array of regex based parsers for extracting data from the commit message: assigns commits to groups, optionally sets their scope or skips them.";
                   };
                   protect_breaking_commits = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
                     default = null;
-                    description = "Prevent breaking change commits from being grouped.";
+                    description = "Prevent commits having the `BREAKING CHANGE:` footer from being excluded by commit parsers.";
+                  };
+                  link_parsers = lib.mkOption {
+                    type = lib.types.nullOr (lib.types.listOf linkParser);
+                    default = null;
+                    description = "An array of regex based parsers to extract links from the commit message and add them to the commit's context.";
                   };
                   filter_commits = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
                     default = null;
-                    description = "Filter out commits that are not part of any group.";
+                    description = "Exclude commits that are not matched by any commit parser.";
+                  };
+                  fail_on_unmatched_commit = lib.mkOption {
+                    type = lib.types.nullOr lib.types.bool;
+                    default = null;
+                    description = "Fail on a commit that is not matched by any commit parser.";
                   };
                   tag_pattern = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
-                    description = "Regex for matching git tags.";
+                    description = "Regex to select git tags that represent releases.";
                   };
                   skip_tags = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
-                    description = "Regex for skipping git tags.";
+                    description = "Regex to select git tags that do not represent proper releases.";
                   };
                   ignore_tags = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
-                    description = "Regex for ignoring git tags.";
+                    description = "Regex to exclude git tags after applying the `tag_pattern`.";
+                  };
+                  count_tags = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                    description = "Regex to count matched tags.";
+                  };
+                  limit_tags = lib.mkOption {
+                    type = lib.types.nullOr lib.types.ints.unsigned;
+                    default = null;
+                    description = "Limit the number of tags to process. `0` is equivalent to not setting a limit.";
+                  };
+                  use_branch_tags = lib.mkOption {
+                    type = lib.types.nullOr lib.types.bool;
+                    default = null;
+                    description = "Include only the tags that belong to the current branch.";
                   };
                   topo_order = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
                     default = null;
-                    description = "Sort commits in topological order.";
+                    description = "Order releases topologically instead of chronologically.";
+                  };
+                  topo_order_commits = lib.mkOption {
+                    type = lib.types.nullOr lib.types.bool;
+                    default = null;
+                    description = "Order commits topologically (like `git log --topo-order`) instead of chronologically.";
                   };
                   sort_commits = lib.mkOption {
                     type = lib.types.nullOr (lib.types.enum ["newest" "oldest"]);
                     default = null;
-                    description = "Commit sorting order.";
+                    description = "How to order commits in each group/release within the changelog.";
                   };
-                  latest_tag = lib.mkOption {
-                    type = lib.types.nullOr lib.types.str;
+                  limit_commits = lib.mkOption {
+                    type = lib.types.nullOr lib.types.ints.unsigned;
                     default = null;
-                    description = "Force a specific tag to be considered the latest.";
-                  };
-                  ignore_paths = lib.mkOption {
-                    type = lib.types.nullOr (lib.types.listOf lib.types.str);
-                    default = null;
-                    description = "Ignore commits that only modify specified paths.";
-                  };
-                  breaking_pattern = lib.mkOption {
-                    type = lib.types.nullOr lib.types.str;
-                    default = null;
-                    description = "Regex to identify breaking changes in commit messages.";
+                    description = "Limit the total number of commits included in the changelog.";
                   };
                   recurse_submodules = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
                     default = null;
-                    description = "Recurse into submodules to process their commits.";
+                    description = "Read submodule commits.";
+                  };
+                  include_paths = lib.mkOption {
+                    type = lib.types.nullOr (lib.types.listOf lib.types.str);
+                    default = null;
+                    description = "Glob patterns: include related commits with changes at the specified paths.";
+                  };
+                  exclude_paths = lib.mkOption {
+                    type = lib.types.nullOr (lib.types.listOf lib.types.str);
+                    default = null;
+                    description = "Glob patterns: exclude unrelated commits with changes at the specified paths.";
                   };
                 };
               });
@@ -220,96 +325,38 @@
 
             remote = lib.mkOption {
               default = null;
-              description = "Remote Git provider configuration for link generation.";
+              description = "Configuration values about remote.";
               type = lib.types.nullOr (lib.types.submodule {
                 options = {
-                  github = lib.mkOption {
-                    type = lib.types.nullOr (lib.types.submoduleWith {
-                      modules = [
-                        {
-                          options = {
-                            owner = lib.mkOption {type = lib.types.str;};
-                            repo = lib.mkOption {type = lib.types.str;};
-                            token = lib.mkOption {
-                              type = lib.types.nullOr lib.types.str;
-                              default = null;
-                            };
-                          };
-                        }
-                      ];
-                    });
+                  offline = lib.mkOption {
+                    type = lib.types.nullOr lib.types.bool;
                     default = null;
+                    description = "Run in offline mode: no external calls or requests are made, despite a remote being configured.";
+                  };
+                  github = lib.mkOption {
+                    type = lib.types.nullOr remote;
+                    default = null;
+                    description = "GitHub remote.";
                   };
                   gitlab = lib.mkOption {
-                    type = lib.types.nullOr (lib.types.submoduleWith {
-                      modules = [
-                        {
-                          options = {
-                            owner = lib.mkOption {type = lib.types.str;};
-                            repo = lib.mkOption {type = lib.types.str;};
-                            token = lib.mkOption {
-                              type = lib.types.nullOr lib.types.str;
-                              default = null;
-                            };
-                            api_url = lib.mkOption {
-                              type = lib.types.nullOr lib.types.str;
-                              default = null;
-                            };
-                            native_tls = lib.mkOption {
-                              type = lib.types.nullOr lib.types.bool;
-                              default = null;
-                            };
-                            branch = lib.mkOption {
-                              type = lib.types.nullOr lib.types.str;
-                              default = null;
-                            };
-                          };
-                        }
-                      ];
-                    });
+                    type = lib.types.nullOr remote;
                     default = null;
+                    description = "GitLab remote.";
                   };
                   gitea = lib.mkOption {
-                    type = lib.types.nullOr (lib.types.submoduleWith {
-                      modules = [
-                        {
-                          options = {
-                            owner = lib.mkOption {type = lib.types.str;};
-                            repo = lib.mkOption {type = lib.types.str;};
-                            token = lib.mkOption {
-                              type = lib.types.nullOr lib.types.str;
-                              default = null;
-                            };
-                            api_url = lib.mkOption {
-                              type = lib.types.nullOr lib.types.str;
-                              default = null;
-                            };
-                            native_tls = lib.mkOption {
-                              type = lib.types.nullOr lib.types.bool;
-                              default = null;
-                            };
-                          };
-                        }
-                      ];
-                    });
+                    type = lib.types.nullOr remote;
                     default = null;
+                    description = "Gitea remote.";
                   };
                   bitbucket = lib.mkOption {
-                    type = lib.types.nullOr (lib.types.submoduleWith {
-                      modules = [
-                        {
-                          options = {
-                            owner = lib.mkOption {type = lib.types.str;};
-                            repo = lib.mkOption {type = lib.types.str;};
-                            token = lib.mkOption {
-                              type = lib.types.nullOr lib.types.str;
-                              default = null;
-                            };
-                          };
-                        }
-                      ];
-                    });
+                    type = lib.types.nullOr remote;
                     default = null;
+                    description = "Bitbucket remote.";
+                  };
+                  azure_devops = lib.mkOption {
+                    type = lib.types.nullOr remote;
+                    default = null;
+                    description = "Azure DevOps remote.";
                   };
                 };
               });
@@ -317,152 +364,43 @@
 
             bump = lib.mkOption {
               default = null;
-              description = "Version bumping configuration.";
+              description = "Configuration values about bump version.";
               type = lib.types.nullOr (lib.types.submodule {
                 options = {
-                  initial_tag = lib.mkOption {
-                    type = lib.types.nullOr lib.types.str;
-                    default = null;
-                    description = "The initial tag to use for the first bump.";
-                  };
                   features_always_bump_minor = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
                     default = null;
-                    description = "Always bump minor version for new features.";
+                    description = "When `true`, a feature always triggers a minor version update. When `false`, a feature triggers a patch version update if the major version is 0, a minor version update otherwise.";
                   };
                   breaking_always_bump_major = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
                     default = null;
-                    description = "Always bump major version for breaking changes.";
+                    description = "When `true`, a breaking change always triggers a major version update (including from version 0 to 1). When `false`, a breaking change triggers a minor version update if the major version is 0, a major version update otherwise.";
+                  };
+                  initial_tag = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                    description = "Initial version of the project, used when no tags are found. Defaults to `0.1.0`.";
                   };
                   custom_major_increment_regex = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
-                    description = "Regex for custom commits that increment the major version.";
+                    description = "Custom regex pattern for major version increments, checked against the commit type only.";
                   };
                   custom_minor_increment_regex = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
-                    description = "Regex for custom commits that increment the minor version.";
+                    description = "Custom regex pattern for minor version increments, checked against the commit type only.";
+                  };
+                  no_increment_regex = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                    description = "Regex pattern for commit types that should not increment the version, checked against the commit type only.";
                   };
                   bump_type = lib.mkOption {
                     type = lib.types.nullOr (lib.types.enum ["major" "minor" "patch"]);
                     default = null;
-                    description = "Force a specific bump type.";
-                  };
-                  files = lib.mkOption {
-                    type = lib.types.nullOr (lib.types.listOf (lib.types.submodule {
-                      options = {
-                        path = lib.mkOption {
-                          type = lib.types.str;
-                          description = "Path to the file.";
-                        };
-                        pattern = lib.mkOption {
-                          type = lib.types.str;
-                          description = "Regex to find the version, must contain a `version` named capture group.";
-                        };
-                        env = lib.mkOption {
-                          type = lib.types.nullOr lib.types.str;
-                          default = null;
-                          description = "Environment variable containing the new content.";
-                        };
-                        replace = lib.mkOption {
-                          type = lib.types.nullOr lib.types.str;
-                          default = null;
-                          description = "The new content to write.";
-                        };
-                        pre_bump = lib.mkOption {
-                          type = lib.types.nullOr lib.types.bool;
-                          default = null;
-                          description = "Pre-fill the version for the new version.";
-                        };
-                      };
-                    }));
-                    default = null;
-                  };
-                };
-              });
-            };
-
-            github = lib.mkOption {
-              default = null;
-              description = "GitHub release integration settings.";
-              type = lib.types.nullOr (lib.types.submodule {
-                options = {
-                  release_branch = lib.mkOption {
-                    type = lib.types.nullOr lib.types.str;
-                    default = null;
-                    description = "Target branch for the release PR.";
-                  };
-                  release_pr_title = lib.mkOption {
-                    type = lib.types.nullOr lib.types.str;
-                    default = null;
-                    description = "Title of the release PR.";
-                  };
-                  release_body = lib.mkOption {
-                    type = lib.types.nullOr lib.types.str;
-                    default = null;
-                    description = "Body of the release PR.";
-                  };
-                  release_draft = lib.mkOption {
-                    type = lib.types.nullOr lib.types.bool;
-                    default = null;
-                    description = "Create the GitHub release as a draft.";
-                  };
-                  release_prerelease = lib.mkOption {
-                    type = lib.types.nullOr lib.types.bool;
-                    default = null;
-                    description = "Mark the GitHub release as a pre-release.";
-                  };
-                  release_replace = lib.mkOption {
-                    type = lib.types.nullOr lib.types.bool;
-                    default = null;
-                    description = "Replace an existing release.";
-                  };
-                  release_name = lib.mkOption {
-                    type = lib.types.nullOr lib.types.str;
-                    default = null;
-                    description = "Template for the release name.";
-                  };
-                };
-              });
-            };
-
-            gitlab = lib.mkOption {
-              default = null;
-              description = "GitLab release integration settings.";
-              type = lib.types.nullOr (lib.types.submodule {
-                options = {
-                  release_description = lib.mkOption {
-                    type = lib.types.nullOr lib.types.str;
-                    default = null;
-                    description = "Template for the GitLab release description.";
-                  };
-                  release_milestones = lib.mkOption {
-                    type = lib.types.nullOr (lib.types.listOf lib.types.str);
-                    default = null;
-                    description = "List of milestones to associate with the release.";
-                  };
-                  release_assets = lib.mkOption {
-                    type = lib.types.nullOr (lib.types.listOf (lib.types.submodule {
-                      options = {
-                        name = lib.mkOption {type = lib.types.str;};
-                        url = lib.mkOption {
-                          type = lib.types.nullOr lib.types.str;
-                          default = null;
-                        };
-                        filepath = lib.mkOption {
-                          type = lib.types.nullOr lib.types.str;
-                          default = null;
-                        };
-                        link_type = lib.mkOption {
-                          type = lib.types.nullOr (lib.types.enum ["other" "image" "package"]);
-                          default = null;
-                        };
-                      };
-                    }));
-                    default = null;
-                    description = "List of assets to attach to the GitLab release.";
+                    description = "Force to always bump in major, minor or patch.";
                   };
                 };
               });
