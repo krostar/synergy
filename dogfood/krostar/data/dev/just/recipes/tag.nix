@@ -23,7 +23,6 @@ in {
         name = "tag-with-changelog";
 
         runtimeInputs = with pkgs; [git git-cliff];
-        checkPhase = "";
 
         text = ''
           bump="$1"

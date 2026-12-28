@@ -55,7 +55,6 @@ units.harmony.lib.just.mkRecipe "linters" "lint-sh" {
         name = "shellharden";
 
         runtimeInputs = [pkgs.shellharden];
-        checkPhase = "";
 
         text = ''
           failed=0

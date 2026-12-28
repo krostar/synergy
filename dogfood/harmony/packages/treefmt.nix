@@ -15,7 +15,6 @@ in
     name = "treefmt";
 
     runtimeInputs = [treefmt.package];
-    checkPhase = "";
 
     text = ''
       tofmt=(".")

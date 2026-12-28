@@ -10,7 +10,6 @@
       name = "renovate-diff";
 
       runtimeInputs = [units.harmony.packages.renovate-diff pkgs.jq pkgs.renovate];
-      checkPhase = "";
 
       text = ''
         renovate-config-validator

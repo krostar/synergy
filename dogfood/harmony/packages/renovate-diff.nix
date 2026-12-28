@@ -7,7 +7,6 @@ pkgs.writeShellApplication {
     pkgs.renovate
     pkgs.gnused
   ];
-  checkPhase = "";
 
   text = ''
     if [ "$#" -ne 0 ]; then
