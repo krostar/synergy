@@ -21,12 +21,17 @@ units.harmony.lib.just.mkRecipe "linters" "lint-nix" {
 
   statix = let
     cfg = data.${pkgs.stdenv.hostPlatform.system}.ci.linters.statix;
+    inherit (units.harmony.lib.nixago.make {
+      inherit pkgs;
+      file = units.harmony.lib.nixago.files.statix;
+      data = cfg.settings;
+    }) configFile;
   in {
     inherit (cfg) enable;
     groups = ["nix"];
     parameters = ["*FILES"];
     recipe = ''
-      ${lib.meta.getExe pkgs.statix} check ${
+      ${lib.meta.getExe pkgs.statix} check --config ${configFile} ${
         if builtins.length (cfg.settings.ignore or []) > 0
         then "--ignore ${builtins.concatStringsSep " " (builtins.map lib.strings.escapeShellArg cfg.settings.ignore)}"
         else ""
