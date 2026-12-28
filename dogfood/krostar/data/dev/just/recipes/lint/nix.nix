@@ -64,7 +64,7 @@ units.harmony.lib.just.mkRecipe "linters" "lint-nix" {
   flake-checker = let
     cfg = data.${pkgs.stdenv.hostPlatform.system}.ci.linters.flake-checker;
   in {
-    enable = true;
+    inherit (cfg) enable;
     groups = ["nix"];
     recipe = lib.strings.concatStringsSep " " (
       [(lib.meta.getExe' cfg.package "flake-checker")]
