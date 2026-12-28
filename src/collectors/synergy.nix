@@ -28,7 +28,7 @@ in {
         description = "result of calling the `load` function";
         default = {
           systemless = cfg.load config null;
-          systemized = lib.attrsets.genAttrs cfg.systems (system: (cfg.load config (cfg.mkPkgsForSystem system)));
+          systemized = lib.attrsets.genAttrs cfg.systems (system: (cfg.load config cfg.pkgs.${system}));
         };
         internal = true;
         readOnly = true;
@@ -101,6 +101,14 @@ in {
         type = with lib.types; nullOr (functionTo pkgs);
         description = "allows the customization of the nixpkgs instance (pkgs argument) provided to systemized results";
         default = system: (synergy-lib.mustFindOneNixpkgs flake.inputs).legacyPackages.${system};
+      };
+
+      pkgs = lib.mkOption {
+        type = with lib.types; lazyAttrsOf raw;
+        description = "nixpkgs instance of each system, as built by `mkPkgsForSystem`; it is the `pkgs` argument of systemized modules, and collectors can use it to declare options depending on packages";
+        default = lib.attrsets.genAttrs cfg.systems cfg.mkPkgsForSystem;
+        defaultText = lib.literalExpression "lib.attrsets.genAttrs config.synergy.systems config.synergy.mkPkgsForSystem";
+        readOnly = true;
       };
 
       export = lib.mkOption {

@@ -7,7 +7,7 @@
     ci.linters.govulncheck = with lib.types; {
       enable = lib.mkEnableOption "govulncheck";
 
-      package = lib.options.mkPackageOption (config.synergy.mkPkgsForSystem system) "govulncheck" {};
+      package = lib.options.mkPackageOption config.synergy.pkgs.${system} "govulncheck" {};
 
       failIfVulnFound = lib.mkOption {
         type = types.bool;
