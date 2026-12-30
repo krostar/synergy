@@ -1,17 +1,19 @@
 {
+  data,
   unit,
   pkgs,
   ...
-}:
-unit.devShells.base.overrideAttrs (_: prev: {
-  nativeBuildInputs =
-    prev.nativeBuildInputs
-    ++ (with pkgs; [
-      binsider
-      cyclonedx-gomod
-      go_1_27
-      gops
-      gotools
-      govulncheck
-    ]);
-})
+}: let
+  cfg = data.${pkgs.stdenv.hostPlatform.system};
+in
+  unit.devShells.base.overrideAttrs (_: prev: {
+    nativeBuildInputs =
+      prev.nativeBuildInputs
+      ++ [cfg.dev.go.package]
+      ++ (with pkgs; [
+        binsider
+        cyclonedx-gomod
+        gops
+        gotools
+      ]);
+  })
