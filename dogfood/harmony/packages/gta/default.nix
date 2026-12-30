@@ -3,7 +3,7 @@
   pkgs,
   ...
 }:
-pkgs.buildGoModule rec {
+pkgs.buildGo127Module rec {
   pname = "gta";
   version = "0.3.0";
 
