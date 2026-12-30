@@ -77,7 +77,7 @@ Options are declared under `ci` and `dev`; an unknown option is an error.
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `ci.linters.<tool>` | `actionlint`, `alejandra`, `bashate`, `commitlint`, `deadnix`, `editorconfig-checker`, `flake-checker`, `golangci-lint`, `govulncheck`, `nixfmt`, `shellcheck`, `shellharden`, `statix`, `tflint`, `tofu`, `trivy`, `yamllint` |
 | `ci.testers.<tool>` | `go`, `terraform`                                                                                                                                                                                                              |
-| `dev.<tool>`        | `editorconfig`, `eza`, `formatters.treefmt`, `git-cliff`, `intellij-idea.file-watchers`, `just`, `nixago`, `sops`                                                                                                              |
+| `dev.<tool>`        | `editorconfig`, `eza`, `formatters.treefmt`, `git-cliff`, `go`, `intellij-idea.file-watchers`, `just`, `nixago`, `sops`                                                                                                        |
 
 Most tools follow the same shape: `enable`, and `settings` mirroring the configuration file of the tool. To browse the options and their documentation, read the files in [`dogfood/harmony/collectors/data`](../dogfood/harmony/collectors/data), or inspect the evaluated values:
 

@@ -7,7 +7,12 @@
     ci.testers.go = with lib.types; {
       enable = lib.mkEnableOption "go test";
 
-      package = lib.options.mkPackageOption config.synergy.pkgs.${system} "go" {};
+      package = lib.mkOption {
+        type = types.package;
+        default = config.data.${system}.dev.go.package;
+        defaultText = lib.literalExpression "config.data.\${system}.dev.go.package";
+        description = "The go package to use.";
+      };
 
       patterns = lib.mkOption {
         type = types.listOf types.str;
